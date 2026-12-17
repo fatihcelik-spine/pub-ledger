@@ -1,6 +1,7 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Bootstrap'ta (2026-12-17) dolduruldu. "Frameworks & layout" ve "What must be tested" projeye
+> özgüdür; diğer bölümler ANEW sözleşmesidir.
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +9,34 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+- **xUnit** her iki test projesinde. Ad kalıbı: `docs/conventions.md`, Naming.
+- `tests/PubLedger.Core.Tests` — birim ve mimari testleri (NetArchTest). Docker gerektirmez, `--fast`'te koşar.
+- `tests/PubLedger.Web.Tests` — entegrasyon testleri: `WebApplicationFactory` + **Testcontainers
+  PostgreSQL** (gerçek Postgres), HTML doğrulaması **AngleSharp** ile. Her sınıf
+  `[Trait("Category","Integration")]` taşır.
+- **Hızlı/tam ayrımı seçiciyle:** `--fast` → `--filter "Category!=Integration"`; tam profil ek olarak
+  `--filter "Category=Integration"`. Proje veya dosya listesiyle ayrılmaz (Two speeds, kural 4).
+- **Determinizm (bu stack):** saat `TimeProvider` (testte `FakeTimeProvider`); test başında
+  `CultureInfo` `tr-TR` ve saat dilimi `Europe/Istanbul` açıkça sabitlenir; test ortamında
+  (`ASPNETCORE_ENVIRONMENT=Testing`) HTMX geçişleri ve CSS animasyonları kapalı
+  (`htmx.config.defaultSwapDelay=0`, `defaultSettleDelay=0`, `prefers-reduced-motion`).
+- **Veri:** her test çalıştırması kendi taze Postgres container'ını açar ve sonunda kapatır
+  (Resource hygiene, kural 5). Testler arası izolasyon sınıf başına transaction/temizlik ile.
+- **Ekran görüntüleri (VERIFY):** Playwright, headless, repo ve check dışında geçici dizinde
+  (Evidence for UI criteria). Playwright test projesi yoktur.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+1. **Her iş kuralı (BR-1…BR-20, `docs/domain.md`)** en az bir birim veya entegrasyon testiyle;
+   sınır durumları zorunlu: sıfır, negatif fark, kısmi ödeme, aşırı ödeme, iş günü sınırı (05:59 / 06:00).
+2. **Her yasak bağımlılık** (`docs/architecture.md` 1–3) mimari testiyle.
+3. **Yetki (izin listesi, hassas alan):** kâr, marj veya sabit gider gösteren *her* sayfa, HTMX
+   parçası ve endpoint için "Müdür erişemez" entegrasyon testi. Bu liste bir izin listesidir:
+   bir öğe eklemek kendi mini-spec'idir (Protected-tests rule, Lists that grow).
+4. **Entegrasyon zorunluları:** içe aktarmanın ya-hep-ya-hiç davranışı (BR-2), aynı iş gününün
+   ikinci yüklemesi (BR-1), kapalı güne/sayıma yazma reddi (BR-9, BR-15), eşzamanlılık çakışması.
+5. **UI durumları** (boş, hata, başarı, yetkisiz) entegrasyon testinde dönen HTML'den doğrulanır.
+6. **e2e yok.** Bütçe: 0 yolculuk, 0 dakika. Görsel düzen VERIFY ekran görüntüsüyle onaylanır.
+7. **Kapsam yüzdesi barajı yok;** ölçü 1–3'tür ve reviewer spec'e göre denetler.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

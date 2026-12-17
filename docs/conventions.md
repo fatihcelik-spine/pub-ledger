@@ -1,39 +1,66 @@
 # Conventions
 
-> **Template — filled during bootstrap.** Only rules that are real: every rule here should be
-> either enforced by tooling (preferred) or checked in review. Aspirations don't belong here.
+> Yalnız gerçek kurallar: her kural ya araçla zorlanır (tercih edilen) ya da review'da denetlenir.
 
 ## Language
-<!-- Set at bootstrap (step 0) and mirrored in AGENTS.md. Changing it later is allowed — edit both
-     places; existing documents are not translated retroactively. -->
-- Chat language (interviews, sessions): <!-- e.g. Turkish -->
-- Document language (docs/, specs, plans, ADRs, review and verify reports): <!-- e.g. Turkish -->
+- Chat language (interviews, sessions): Türkçe (`tr`)
+- Document language (docs/, specs, plans, ADRs, review and verify reports): Türkçe (`tr`)
 - Always English (protocol, not prose): ANEW core files, template headings and field labels,
   `Status:` values (Draft / Approved / In progress / Shipped), `Approved by / on:`, `Source:`.
-- Code identifiers, branch names, commit messages: <!-- default English; decide consciously -->
+- Code identifiers, branch names: English. Commit messages: Conventional Commits tipi ve kapsamı
+  İngilizce, açıklama Türkçe — `feat(cash-register): gün sonu kasa farkı hesabı [plan 0002/3]`.
+  Arayüz metinleri Türkçe. Türkçe terim ↔ kod adı sözlüğü: `docs/domain.md`, Ubiquitous language.
 - Agent messages (handoff summaries, refusals, `Next:` lines): chat language; command names, file
   paths and protocol fields verbatim.
 
 ## Language & framework versions
-<!-- Pin what matters. -->
+Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kaynaktan doğrulanıp
+`global.json` ve paket sürümleriyle sabitlenir.
+- .NET 10 SDK (LTS), C# varsayılan dil sürümü; `global.json` ile SDK sabit.
+- ASP.NET Core 10 Razor Pages + HTMX (yerel dosya olarak, CDN değil).
+- PostgreSQL 17; EF Core 10 + Npgsql EF Core sağlayıcısı; EFCore.NamingConventions (snake_case).
+- ASP.NET Core Identity; ClosedXML; xUnit, Testcontainers.PostgreSql, AngleSharp, NetArchTest.Rules.
+- Paket sürümleri merkezi: `Directory.Packages.props`.
 
 ## Naming
-<!-- Files, types, tests, branches — whatever the team must keep consistent. -->
+- C# standart: tipler/metotlar `PascalCase`, yerel değişken/parametre `camelCase`, özel alan `_camelCase`.
+- Modül = klasör = ad alanı: `PubLedger.Core.CashRegister`, `PubLedger.Web.CashRegister.Pages`.
+- Veritabanı: `snake_case` tablo ve kolonlar (EFCore.NamingConventions).
+- Testler: `<Metot/Senaryo>_<Durum>_<Beklenen>`; iş kuralı testinin adı veya `[Trait("BR","BR-7")]` kuralı anar.
+- Branch'ler: `docs/git.md`.
 
 ## Error handling
-<!-- The one blessed pattern. What never leaks to users. -->
+- Beklenen hatalar (geçersiz giriş, kapalı güne yazma, eşzamanlılık çakışması) `Result`/`Result<T>`
+  olarak döner ve formda alan bazında gösterilir; akış kontrolü için exception kullanılmaz.
+- Beklenmeyen hatalar loglanır; kullanıcı genel hata sayfası görür. Canlıda stack trace, SQL ve
+  iç tip adı sızmaz.
+- Boş `catch` ve hatayı yutmak yasak.
+- Excel içe aktarma ya hep ya hiç: tek transaction, satır bazında hata listesi (BR-2).
 
 ## Data rules
-<!-- e.g. money/percentages use decimal types; timestamps are UTC; IDs are ... -->
+- **Para:** `Money` (`readonly record struct`, `long` kuruş). Veritabanında `bigint`. `float`/`double`
+  yasak; oran hesapları `decimal` ile yapılır ve sonuçta açıkça yuvarlanır (`MidpointRounding.AwayFromZero`).
+- **Zaman:** zaman damgaları UTC (`timestamptz`, `DateTimeOffset`); gösterim `Europe/Istanbul`.
+  Saat yalnız `TimeProvider`'dan alınır. İş günü `DateOnly`; tek fonksiyonda, İstanbul saatinde 06:00 sınırıyla.
+- **Kültür:** arayüz `tr-TR` (`1.234,56 ₺`, `0,3 şişe`); form ve Excel'den gelen sayılar açık kültürle
+  okunur — sunucu varsayılan kültürüne güvenilmez.
+- **Bütünlük:** para hareketi yapan her işlem tek transaction. Fiziksel silme yok; düzeltme Sahip
+  düzeltmesi + değişiklik izi (BR-20). Gün sonu ve sayım `xmin` eşzamanlılık belirteci taşır.
+- **Kimlikler:** tablo birincil anahtarları `long` identity; dışarı açılan URL'lerde de aynı (iki kullanıcılı iç uygulama).
 
 ## Known traps
-<!-- Starts empty. One line per trap of this stack that a builder can know up front:
-     "<trap> — <what to do instead> — from <spec/finding>". A line is added when triage marks a
-     finding real and the reviewer says a build-time rule would have caught it; the human
-     approves it at triage as Amendment A-n and the Developer writes it in the fix round.
-     Builders read this section before the first plan step.
-     A trap that tooling can catch moves to "Enforced by tooling" instead. -->
+- `DateTime.Now`/`UtcNow` — Npgsql `timestamptz` yalnız `Kind=Utc` kabul eder, çalışma anında patlar — her zaman `TimeProvider` + `DateTimeOffset` — from bootstrap 2026-12-17
+- Excel sayıları `double` gelir (19,99 → 1998 kuruş) — önce `decimal`'e, sonra `AwayFromZero` ile kuruşa; dönüşüm tek fonksiyonda — from bootstrap 2026-12-17
+- Türkçe büyük/küçük harf (`"i".ToUpper()` kültüre bağlı) — ürün adı eşleştirmede tek normalize fonksiyonu (kırp + `tr-TR` büyük harf); diğer karşılaştırmalar `StringComparison.Ordinal` — from bootstrap 2026-12-17
+- `long / long` tam sayıya keser, marj/kaçak yüzdesi sessizce 0 olur — oranlar `decimal` ile — from bootstrap 2026-12-17
+- HTMX POST'ları antiforgery token'ını başlıkta göndermezse 400 döner — token başlığı tek yerde, layout'ta ayarlanır — from bootstrap 2026-12-17
+- EF Core: eşzamanlılık belirteci Postgres'te `xmin`; lazy loading açık kalırsa raporlarda N+1 — lazy loading kapalı, ihtiyaç olan ilişki `Include`/projeksiyonla — from bootstrap 2026-12-17
+- Testcontainers Docker ister — Docker yoksa tam profil kırmızıdır; `check.conf` `requires` satırı bunu en başta söyler — from bootstrap 2026-12-17
 
 ## Enforced by tooling
-<!-- List what the compiler/linter/analyzers already enforce, so review doesn't re-litigate it.
-Wire new rules into `scripts/check` whenever possible — prose is advice, tooling is law. -->
+Walking skeleton bunları `scripts/check`'e bağlar; o zamana dek plan.
+- Derleyici: `Nullable` açık, `TreatWarningsAsErrors`, .NET analizörleri (`AnalysisLevel` latest-recommended).
+- Biçim: `dotnet format --verify-no-changes` + `.editorconfig`.
+- Mimari: yasak bağımlılık 1–3 (`docs/architecture.md`) — NetArchTest.
+- Bağımlılık açıkları: `dotnet list package --vulnerable --include-transitive` (High/Critical → kırmızı).
+- Review'da denetlenen (araç yok): yasak bağımlılık 4 (sayfada para hesabı), `Html.Raw` yasağı, boş `catch`.

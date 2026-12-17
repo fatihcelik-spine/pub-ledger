@@ -19,3 +19,14 @@ Thumbs.db
 extensions/vscode/node_modules/
 extensions/vscode/out/
 extensions/vscode/*.vsix
+
+# .NET
+bin/
+obj/
+*.user
+TestResults/
+*.trx
+
+# Gerçek satış verisi asla repoya girmez (docs/security.md)
+*.xlsx
+!tests/**/fixtures/*.xlsx
