@@ -1,19 +1,42 @@
 # Security
 
-> **Template — filled during bootstrap.** Baseline rules agents must honor in every plan and review.
+> Her plan ve review'da uyulması gereken taban kurallar. Bootstrap'ta (2026-12-17) dolduruldu.
 
 ## Secrets
 - Secrets never enter the repo, specs, prompts, or chat. `.env` is gitignored; provide `.env.example`.
 - Agents never print secret values, even when debugging.
+- Geliştirmede `dotnet user-secrets`, canlıda ortam değişkenleri (bağlantı dizesi, ilk kullanıcı parolası).
+- Gerçek satış Excel'leri ve gerçek veri dökümleri repoya girmez; testler sentetik veri kullanır.
 
 ## Input & output
-<!-- Validation strategy at boundaries; what is escaped/encoded; what never leaks in error messages. -->
+- **Excel yükleme:** yalnız `.xlsx` (uzantı + içerik imzası), en fazla 5 MB ve 5.000 satır; formüller
+  hesaplanmaz, yalnız hücre değerleri okunur; doğrulama hatası satır bazında döner (BR-2).
+- **Form girdisi:** sunucu tarafında doğrulanır (istemci doğrulaması yalnız kolaylık); sayılar açık kültürle okunur.
+- **Çıktı:** Razor varsayılan HTML kodlaması; `Html.Raw` yasak.
+- **Hata mesajları:** canlıda stack trace, SQL, bağlantı bilgisi veya iç tip adı gösterilmez.
+- **CSRF:** Razor Pages antiforgery açık; HTMX istekleri token'ı başlıkta gönderir.
 
 ## AuthN / AuthZ
-<!-- Who may call what; where authorization is enforced; default-deny statements. -->
+- **AuthN:** ASP.NET Core Identity. Dışarıdan kayıt yok — kayıt sayfası kaldırılır; hesaplar Sahip'in
+  çalıştırdığı bir komut satırı komutuyla açılır. Güçlü parola; 5 hatalı denemede 15 dk kilit.
+  **Sahip hesabında TOTP iki adımlı doğrulama zorunlu.** Oturum çerezi `Secure`, `HttpOnly`,
+  `SameSite=Lax`; 12 saat hareketsizlikte düşer.
+- **Roller:** `Sahip`, `Müdür`. Başka rol yok.
+- **Varsayılan reddet:** global fallback policy = giriş yapmış kullanıcı; anonim erişim yalnız giriş sayfası.
+- **`SahipOnly` politikası:** `Profitability` klasörünün tüm sayfalarına klasör bazında uygulanır;
+  kâr/marj/sabit gider verisi döndüren sorgu servisleri de rolü ayrıca denetler (BR-19). Menüden
+  gizlemek yetki sayılmaz. Sahip düzeltmesi (BR-20) de `SahipOnly`'dir.
+- **Taşıma:** yalnız HTTPS; HSTS açık.
+- **Kişisel veri (KVKK):** yalnız iki kullanıcı ve tedarikçi firma bilgisi; müşteri verisi yok.
 
 ## Dependencies
-<!-- Policy for adding new dependencies: who approves, what gets checked (license, maintenance, CVEs). -->
+- Yeni NuGet paketi yalnız plan onayında, gerekçesiyle eklenir (plan dosyasında yazılı).
+- Lisans: MIT, Apache-2.0 veya BSD. Ticari, GPL/AGPL veya "ücretsiz ama ticari kullanımda lisanslı"
+  (ör. EPPlus v5+) paket eklenmez.
+- Paketin aktif bakımı olmalı (son 12 ayda sürüm); terk edilmiş paket eklenmez.
+- `dotnet list package --vulnerable --include-transitive` bir check adımıdır; High/Critical açık
+  check'i kırmızıya düşürür.
+- Ön yüz kütüphaneleri (HTMX) yerel dosya olarak sunulur, CDN'den yüklenmez.
 
 ## Review lens
 Security is a mandatory dimension of every independent review (see `prompts/review.md`), not a
