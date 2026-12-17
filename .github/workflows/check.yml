@@ -37,19 +37,20 @@ jobs:
         working-directory: extensions/vscode
     steps:
       - uses: actions/checkout@v4
-      # a project that adopted ANEW (scripts/adopt) has no extensions/: the job passes without it
+      # a project that adopted ANEW (scripts/adopt) has no extensions/: the job passes without it.
+      # Only the template (with .anew-dev/) runs it, like cli: a project's copy of extensions/ tests ANEW, not the project.
       - uses: actions/setup-node@v4
-        if: hashFiles('extensions/vscode/package.json') != ''
+        if: hashFiles('extensions/vscode/package.json') != '' && hashFiles('.anew-dev/README.md') != ''
         with:
           node-version: 24
       - name: Install (dev dependencies only)
-        if: hashFiles('extensions/vscode/package.json') != ''
+        if: hashFiles('extensions/vscode/package.json') != '' && hashFiles('.anew-dev/README.md') != ''
         run: npm ci
       - name: Typecheck and tests (the integration tests run the real scripts/status and scripts/gate)
-        if: hashFiles('extensions/vscode/package.json') != ''
+        if: hashFiles('extensions/vscode/package.json') != '' && hashFiles('.anew-dev/README.md') != ''
         run: npm test
       - name: Package the .vsix
-        if: hashFiles('extensions/vscode/package.json') != ''
+        if: hashFiles('extensions/vscode/package.json') != '' && hashFiles('.anew-dev/README.md') != ''
         run: npm run package
 
   cli:
