@@ -14,3 +14,6 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Barındırma ve yedekleme kararı verilmedi (uygulama sunucusu, yönetilen PostgreSQL, günlük yedek, bölge) — Source: bootstrap 2026-12-17 — Severity: Medium
+  — Recommendation: Faz 1'in ilk ship'inden önce karar verilsin; günlük yedekli yönetilen PostgreSQL + AB/TR bölgesinde küçük bir container sunucusu; HTTPS ve HSTS `docs/security.md`'ye göre — Deferred by: fatihcelik-spine, 2026-12-17, walking skeleton ve ilk özellikler canlı ortam gerektirmiyor
