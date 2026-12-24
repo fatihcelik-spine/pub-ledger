@@ -13,10 +13,11 @@ public class IndexModel(UserManager<AppUser> users, SignInManager<AppUser> signI
     public string Role { get; private set; } = "";
 
     /// <summary>
-    /// Kurtarma koduyla girişten ana sayfaya taşınır; oturum kimliğine konsa damga doğrulaması silerdi.
+    /// Kurtarma koduyla giren hesap. Girişten ana sayfaya taşınır; oturum kimliğine konsa damga doğrulaması
+    /// silerdi. Aynı tarayıcıda sonra giren başka hesaba gösterilmez.
     /// </summary>
     [TempData]
-    public bool UsedRecoveryCode { get; set; }
+    public string? RecoveryLoginUserId { get; set; }
 
     public int? RemainingCodes { get; private set; }
 
@@ -30,7 +31,7 @@ public class IndexModel(UserManager<AppUser> users, SignInManager<AppUser> signI
         }
 
         DisplayName = user.DisplayName;
-        RemainingCodes = UsedRecoveryCode ? user.RecoveryCodeHashes.Length : null;
+        RemainingCodes = RecoveryLoginUserId == users.GetUserId(User) ? user.RecoveryCodeHashes.Length : null;
         Role = (await users.GetRolesAsync(user)).Single();
         return Page();
     }

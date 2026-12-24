@@ -38,6 +38,8 @@ public class LoginCodeModel(PendingSteps pending, TwoFactorService twoFactor) : 
         switch (await twoFactor.CompleteLoginWithCodeAsync(step, Code!))
         {
             case StepOutcome.Accepted:
+                // Önceki bir kurtarma kodlu girişten kalan mesaj bu girişe ait değildir.
+                TempData.Remove(nameof(IndexModel.RecoveryLoginUserId));
                 return LocalRedirect(step.ReturnUrl);
             case StepOutcome.Expired:
                 return LocalRedirect(PendingSteps.ExpiredLoginPath);

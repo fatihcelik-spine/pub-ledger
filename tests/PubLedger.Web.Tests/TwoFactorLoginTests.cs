@@ -255,6 +255,31 @@ public class TwoFactorLoginTests(PostgresFixture postgres)
         Assert.True(await browser.IsLoggedInAsync());
     }
 
+    [Theory]
+    [InlineData("mert")]
+    [InlineData("idil")]
+    public async Task RecoveryNotice_WhenHomeWasNotOpened_IsNotShownInTheNextLogin(string nextUser)
+    {
+        var (app, owner) = await postgres.CreateAppWithOwnerAsync();
+        await using var _ = app;
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsync("idil", PostgresFixture.Password, "/giris?donus=%2Fguvenlik");
+        await browser.EnterRecoveryCodeAsync(owner.RecoveryCodes[0]);
+        app.Clock.Advance(TimeSpan.FromHours(13));
+
+        if (nextUser == "idil")
+        {
+            await browser.LogInAsOwnerAsync(owner);
+        }
+        else
+        {
+            await browser.LogInAsync(nextUser, PostgresFixture.Password);
+        }
+
+        Assert.True(await browser.IsLoggedInAsync());
+        Assert.Null((await browser.GetPageAsync("/")).QuerySelector("#recovery-notice"));
+    }
+
     [Fact]
     public async Task RecoveryCode_WithSpellingDifferences_IsAccepted()
     {

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -14,9 +15,9 @@ public class LoginRecoveryModel(PendingSteps pending, TwoFactorService twoFactor
     [Required(ErrorMessage = "Bu alan zorunludur.")]
     public string? Code { get; set; }
 
-    /// <summary>Ana sayfa kalan kod sayısını bununla gösterir (<see cref="IndexModel.UsedRecoveryCode"/>).</summary>
+    /// <summary>Ana sayfa kalan kod sayısını bununla gösterir (<see cref="IndexModel.RecoveryLoginUserId"/>).</summary>
     [TempData]
-    public bool UsedRecoveryCode { get; set; }
+    public string? RecoveryLoginUserId { get; set; }
 
     public bool Failed { get; private set; }
 
@@ -42,7 +43,7 @@ public class LoginRecoveryModel(PendingSteps pending, TwoFactorService twoFactor
         switch (await twoFactor.CompleteLoginWithRecoveryCodeAsync(step, Code!))
         {
             case StepOutcome.Accepted:
-                UsedRecoveryCode = true;
+                RecoveryLoginUserId = step.UserId.ToString(CultureInfo.InvariantCulture);
                 return LocalRedirect(step.ReturnUrl);
             case StepOutcome.Expired:
                 return LocalRedirect(PendingSteps.ExpiredLoginPath);
