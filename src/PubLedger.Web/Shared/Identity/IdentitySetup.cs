@@ -57,7 +57,7 @@ public static class IdentitySetup
         services.AddScoped<PendingSteps>();
         services.AddAuthentication()
             .AddCookie(PendingSteps.LoginScheme, options => PendingSteps.Configure(options, "publedger-giris"))
-            .AddCookie(PendingSteps.ChangeScheme, options => PendingSteps.Configure(options, "publedger-degisiklik"));
+            .AddCookie(PendingSteps.ChangeScheme, options => PendingSteps.Configure(options, PendingSteps.ChangeCookie));
 
         services.ConfigureApplicationCookie(options =>
         {

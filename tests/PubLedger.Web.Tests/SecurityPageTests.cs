@@ -182,6 +182,68 @@ public class SecurityPageTests(PostgresFixture postgres)
         Assert.True(await next.IsLoggedInAsync());
     }
 
+    /// <summary>Sahip değişikliği oldu sanıp eski telefonunu ve kodlarını atmamalı.</summary>
+    [Theory]
+    [InlineData(NewCodes, "kilit")]
+    [InlineData(NewCodes, "süre")]
+    [InlineData(NewPhone, "süre")]
+    public async Task Change_WhenItCannotBeCompleted_SaysSoAndKeepsTheOldPhone(string page, string reason)
+    {
+        var (app, owner) = await postgres.CreateAppWithOwnerAsync();
+        await using var _ = app;
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsOwnerAsync(owner);
+        owner.Phone.WaitForNextCode();
+        await VerifyAsync(browser, VerifyPhone, owner.Phone.Code());
+        var phone = await browser.ScanKeyAsync(app.Clock, NewPhone);
+        if (page == NewCodes)
+        {
+            await browser.SubmitAsync(NewPhone, ("Code", phone.Code()));
+        }
+
+        var token = await browser.GetTokenAsync(page);
+        using var other = app.CreateBrowser();
+        if (reason == "süre")
+        {
+            app.Clock.Advance(TimeSpan.FromMinutes(10));
+        }
+        else
+        {
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                await other.LogInAsync("idil", "yanlis bir parola");
+            }
+        }
+
+        var response = await browser.PostFormAsync(page, token, ("Code", phone.Code()));
+
+        Assert.Equal(Security, response.Headers.Location?.OriginalString);
+        var security = await browser.GetPageAsync(Security);
+        Assert.Equal(
+            "Değişiklik tamamlanmadı. Eski telefonunuz ve kurtarma kodlarınız geçerli.",
+            security.QuerySelector("#change-failed")?.TextContent);
+        Assert.Null(security.QuerySelector("#security-message"));
+        Assert.Null((await browser.GetPageAsync(Security)).QuerySelector("#change-failed"));
+
+        app.Clock.Advance(TimeSpan.FromMinutes(15));
+        await other.LogInAsOwnerAsync(owner);
+        Assert.True(await other.IsLoggedInAsync());
+    }
+
+    [Fact]
+    public async Task ChangePages_WithoutAStartedChange_ShowNoWarning()
+    {
+        var (app, owner) = await postgres.CreateAppWithOwnerAsync();
+        await using var _ = app;
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsOwnerAsync(owner);
+
+        await browser.GetPageAsync(NewCodes);
+        await browser.GetPageAsync(NewPhone);
+
+        Assert.Null((await browser.GetPageAsync(Security)).QuerySelector("#change-failed"));
+    }
+
     [Fact]
     public async Task Login_WithTheCodeUsedForTheNewPhone_IsRejected()
     {

@@ -36,6 +36,7 @@ public sealed class PendingSteps(IHttpContextAccessor accessor, TimeProvider clo
 {
     public const string LoginScheme = "PendingLogin";
     public const string ChangeScheme = "PendingChange";
+    public const string ChangeCookie = "publedger-degisiklik";
     public const string ExpiredParameter = "sure";
     public const string CodePath = "/giris/kod";
     public const string SetupPath = "/giris/kurulum";
@@ -118,6 +119,19 @@ public sealed class PendingSteps(IHttpContextAccessor accessor, TimeProvider clo
     {
         var step = await ReadAsync(ChangeScheme);
         return step?.UserId.ToString(CultureInfo.InvariantCulture) == userId ? step : null;
+    }
+
+    /// <summary>Tamamlanamayan güvenlik değişikliğini bırakır.</summary>
+    /// <returns>Başlamış bir değişiklik yoksa false; süresi dolmuş olan da başlamış sayılır.</returns>
+    public async Task<bool> AbandonChangeAsync()
+    {
+        if (!Context.Request.Cookies.ContainsKey(ChangeCookie))
+        {
+            return false;
+        }
+
+        await ClearAsync(ChangeScheme);
+        return true;
     }
 
     public Task ClearAsync(string scheme) => Context.SignOutAsync(scheme);

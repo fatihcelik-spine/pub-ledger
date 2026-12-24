@@ -14,6 +14,10 @@ public class SecurityModel(UserManager<AppUser> users) : PageModel
     [TempData]
     public string? SecurityMessage { get; set; }
 
+    /// <summary>Süre dolduğu veya hesap kilitlendiği için değişiklik kaydedilmedi.</summary>
+    [TempData]
+    public bool ChangeFailed { get; set; }
+
     public int RemainingCodes { get; private set; }
 
     public async Task OnGetAsync() =>
