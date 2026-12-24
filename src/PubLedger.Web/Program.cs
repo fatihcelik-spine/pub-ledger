@@ -5,6 +5,11 @@ using PubLedger.Web.Shared.Data;
 using PubLedger.Web.Shared.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+if (CliCommands.IsCommand(args))
+{
+    // Komut kendi mesajını yazar; teknik loglar onu gizlemesin.
+    builder.Logging.ClearProviders();
+}
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<AppDbContext>(options => options

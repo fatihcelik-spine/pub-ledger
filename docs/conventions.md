@@ -19,7 +19,7 @@ Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kay
 - .NET 10 SDK (LTS), C# varsayılan dil sürümü; `global.json` ile SDK sabit.
 - ASP.NET Core 10 Razor Pages + HTMX (yerel dosya olarak, CDN değil).
 - PostgreSQL 17; EF Core 10 + Npgsql EF Core sağlayıcısı; EFCore.NamingConventions (snake_case).
-- ASP.NET Core Identity; ClosedXML; xUnit, Testcontainers.PostgreSql, AngleSharp, NetArchTest.Rules.
+- ASP.NET Core Identity; ClosedXML; xUnit, Testcontainers.PostgreSql, AngleSharp, ArchUnitNET (`TngTech.ArchUnitNET`).
 - Paket sürümleri merkezi: `Directory.Packages.props`.
 
 ## Naming
@@ -55,12 +55,13 @@ Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kay
 - `long / long` tam sayıya keser, marj/kaçak yüzdesi sessizce 0 olur — oranlar `decimal` ile — from bootstrap 2026-12-17
 - HTMX POST'ları antiforgery token'ını başlıkta göndermezse 400 döner — token başlığı tek yerde, layout'ta ayarlanır — from bootstrap 2026-12-17
 - EF Core: eşzamanlılık belirteci Postgres'te `xmin`; lazy loading açık kalırsa raporlarda N+1 — lazy loading kapalı, ihtiyaç olan ilişki `Include`/projeksiyonla — from bootstrap 2026-12-17
+- `<form action="…">` elle yazılırsa Razor antiforgery token'ı eklemez, gönderim 400 döner — `asp-page` kullan — from spec 0001
 - Testcontainers Docker ister — Docker yoksa tam profil kırmızıdır; `check.conf` `requires` satırı bunu en başta söyler — from bootstrap 2026-12-17
 
 ## Enforced by tooling
 Walking skeleton bunları `scripts/check`'e bağlar; o zamana dek plan.
 - Derleyici: `Nullable` açık, `TreatWarningsAsErrors`, .NET analizörleri (`AnalysisLevel` latest-recommended).
 - Biçim: `dotnet format --verify-no-changes` + `.editorconfig`.
-- Mimari: yasak bağımlılık 1–3 (`docs/architecture.md`) — NetArchTest.
+- Mimari: yasak bağımlılık 1–3 (`docs/architecture.md`) — ArchUnitNET.
 - Bağımlılık açıkları: `dotnet list package --vulnerable --include-transitive` (High/Critical → kırmızı).
 - Review'da denetlenen (araç yok): yasak bağımlılık 4 (sayfada para hesabı), `Html.Raw` yasağı, boş `catch`.

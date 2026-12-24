@@ -18,8 +18,9 @@
 
 ## AuthN / AuthZ
 - **AuthN:** ASP.NET Core Identity. Dışarıdan kayıt yok — kayıt sayfası kaldırılır; hesaplar Sahip'in
-  çalıştırdığı bir komut satırı komutuyla açılır. Güçlü parola; 5 hatalı denemede 15 dk kilit.
-  **Sahip hesabında TOTP iki adımlı doğrulama zorunlu.** Oturum çerezi `Secure`, `HttpOnly`,
+  çalıştırdığı bir komut satırı komutuyla açılır. Parola 12–128 karakter (tür zorunluluğu yok); 5 hatalı denemede 15 dk kilit.
+  **Sahip hesabında TOTP iki adımlı doğrulama zorunlu** (spec 0002; o tamamlanmadan canlıya
+  çıkılmaz ve gerçek veri girilmez). Oturum çerezi `Secure`, `HttpOnly`,
   `SameSite=Lax`; 12 saat hareketsizlikte düşer.
 - **Roller:** `Sahip`, `Müdür`. Başka rol yok.
 - **Varsayılan reddet:** global fallback policy = giriş yapmış kullanıcı; anonim erişim yalnız giriş sayfası.
@@ -27,11 +28,11 @@
   kâr/marj/sabit gider verisi döndüren sorgu servisleri de rolü ayrıca denetler (BR-19). Menüden
   gizlemek yetki sayılmaz. Sahip düzeltmesi (BR-20) de `SahipOnly`'dir.
 - **Taşıma:** yalnız HTTPS; HSTS açık.
-- **Kişisel veri (KVKK):** yalnız iki kullanıcı ve tedarikçi firma bilgisi; müşteri verisi yok.
+- **Kişisel veri (KVKK):** yalnız kullanıcı hesapları (kişi başına bir hesap) ve tedarikçi firma bilgisi; müşteri verisi yok.
 
 ## Dependencies
 - Yeni NuGet paketi yalnız plan onayında, gerekçesiyle eklenir (plan dosyasında yazılı).
-- Lisans: MIT, Apache-2.0 veya BSD. Ticari, GPL/AGPL veya "ücretsiz ama ticari kullanımda lisanslı"
+- Lisans: MIT, Apache-2.0, BSD veya PostgreSQL. Ticari, GPL/AGPL veya "ücretsiz ama ticari kullanımda lisanslı"
   (ör. EPPlus v5+) paket eklenmez.
 - Paketin aktif bakımı olmalı (son 12 ayda sürüm); terk edilmiş paket eklenmez.
 - `dotnet list package --vulnerable --include-transitive` bir check adımıdır; High/Critical açık

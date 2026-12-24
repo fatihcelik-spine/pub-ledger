@@ -10,12 +10,13 @@
 
 ## Frameworks & layout
 - **xUnit** her iki test projesinde. Ad kalıbı: `docs/conventions.md`, Naming.
-- `tests/PubLedger.Core.Tests` — birim ve mimari testleri (NetArchTest). Docker gerektirmez, `--fast`'te koşar.
+- `tests/PubLedger.Core.Tests` — birim ve mimari testleri (ArchUnitNET). Docker gerektirmez, `--fast`'te koşar.
 - `tests/PubLedger.Web.Tests` — entegrasyon testleri: `WebApplicationFactory` + **Testcontainers
-  PostgreSQL** (gerçek Postgres), HTML doğrulaması **AngleSharp** ile. Her sınıf
-  `[Trait("Category","Integration")]` taşır.
-- **Hızlı/tam ayrımı seçiciyle:** `--fast` → `--filter "Category!=Integration"`; tam profil ek olarak
-  `--filter "Category=Integration"`. Proje veya dosya listesiyle ayrılmaz (Two speeds, kural 4).
+  PostgreSQL** (gerçek Postgres), HTML doğrulaması **AngleSharp** ile. Docker isteyen her
+  sınıf `[Trait("Category","Integration")]` taşır; istemeyenler (mimari, birim) `--fast`'te koşar.
+- **Hızlı/tam ayrımı seçiciyle:** `dotnet test` Microsoft.Testing.Platform modundadır (`global.json`).
+  `--fast` → `--filter-not-trait Category=Integration`; tam profil ek olarak `--filter-trait Category=Integration`.
+  Sıfır test koşan adım kırmızıdır (`--minimum-expected-tests 1`). Proje veya dosya listesiyle ayrılmaz (Two speeds, kural 4).
 - **Determinizm (bu stack):** saat `TimeProvider` (testte `FakeTimeProvider`); test başında
   `CultureInfo` `tr-TR` ve saat dilimi `Europe/Istanbul` açıkça sabitlenir; test ortamında
   (`ASPNETCORE_ENVIRONMENT=Testing`) HTMX geçişleri ve CSS animasyonları kapalı
