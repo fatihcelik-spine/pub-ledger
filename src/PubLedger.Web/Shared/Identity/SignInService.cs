@@ -11,7 +11,6 @@ namespace PubLedger.Web.Shared.Identity;
 /// </summary>
 public sealed class SignInService(
     AppDbContext db,
-    UserManager<AppUser> users,
     SignInManager<AppUser> signIn,
     IPasswordHasher<AppUser> hasher,
     ILookupNormalizer normalizer,
@@ -38,6 +37,15 @@ public sealed class SignInService(
 
     private async Task<AppUser?> VerifyAsync(string normalizedName, string password)
     {
+        // Pahalı parola doğrulaması kilit ve açık transaction dışında, hesap olsun olmasın bir kez yapılır:
+        // paralel istekler sıraya girip hesabın varlığını süreden ele vermez.
+        var candidate = await db.Users.AsNoTracking()
+            .SingleOrDefaultAsync(user => user.NormalizedUserName == normalizedName);
+        _nobodyHash ??= hasher.HashPassword(_nobody, Guid.NewGuid().ToString());
+        var hash = candidate?.PasswordHash ?? _nobodyHash;
+        var isValid = hasher.VerifyHashedPassword(candidate ?? _nobody, hash, password)
+            != PasswordVerificationResult.Failed;
+
         await using var transaction = await db.Database.BeginTransactionAsync();
         var user = await db.Users
             .FromSql($"SELECT * FROM users WHERE normalized_user_name = {normalizedName} FOR UPDATE")
@@ -45,13 +53,11 @@ public sealed class SignInService(
         var now = clock.GetUtcNow();
         if (user is null || user.LockoutEnd > now)
         {
-            // Yanıt süresi hesabın yokluğunu veya kilidini ele vermesin.
-            _nobodyHash ??= hasher.HashPassword(_nobody, Guid.NewGuid().ToString());
-            hasher.VerifyHashedPassword(_nobody, _nobodyHash, password);
             return null;
         }
 
-        var isValid = await users.CheckPasswordAsync(user, password);
+        // Doğrulama sırasında parola değiştiyse eski parola geçersizdir.
+        isValid = isValid && user.PasswordHash == hash;
         if (isValid)
         {
             user.AccessFailedCount = 0;
