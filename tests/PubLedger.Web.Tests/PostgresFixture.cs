@@ -11,6 +11,9 @@ namespace PubLedger.Web.Tests;
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
+    /// <summary>CreateAppWithAccountsAsync hesaplarının parolası.</summary>
+    public const string Password = "dogru at pil zimba";
+
     private const string TemplateDatabase = "publedger_template";
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine").Build();
@@ -37,6 +40,24 @@ public sealed class PostgresFixture : IAsyncLifetime
     {
         var name = NextName();
         return CreateDatabaseAsync($"CREATE DATABASE {name} TEMPLATE {TemplateDatabase}", name);
+    }
+
+    /// <summary>Migration'ı uygulanmış ve hesapları açılmış bir veritabanına bağlı uygulama.</summary>
+    public async Task<AppFactory> CreateAppWithAccountsAsync()
+    {
+        var app = new AppFactory(await CreateMigratedDatabaseAsync());
+        Assert.Equal(CliCommands.Success, (await app.AddUserAsync("idil", "İdil Sahip", "Sahip", Password)).ExitCode);
+        Assert.Equal(CliCommands.Success, (await app.AddUserAsync("mert", "Mert Müdür", "Müdür", Password)).ExitCode);
+        return app;
+    }
+
+    public async Task DropDatabaseAsync(string connectionString)
+    {
+        var name = new NpgsqlConnectionStringBuilder(connectionString).Database;
+        await using var connection = new NpgsqlConnection(_container.GetConnectionString());
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand($"DROP DATABASE {name} WITH (FORCE)", connection);
+        await command.ExecuteNonQueryAsync();
     }
 
     private string NextName() => $"test_{Interlocked.Increment(ref _databaseCount)}";

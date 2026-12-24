@@ -47,4 +47,23 @@ public class DatabaseTests(PostgresFixture postgres)
         Assert.Contains("Veritabanı işlemi başarısız", result.Error, StringComparison.Ordinal);
         Assert.DoesNotContain("gizli-parola", result.Error, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Account_AfterMigrateAndRestart_CanStillLogIn()
+    {
+        var database = await postgres.CreateEmptyDatabaseAsync();
+        await using (var first = new AppFactory(database))
+        {
+            Assert.Equal(CliCommands.Success, (await first.RunCommandAsync("migrate")).ExitCode);
+            Assert.Equal(
+                CliCommands.Success,
+                (await first.AddUserAsync("idil", "İdil", "Sahip", PostgresFixture.Password)).ExitCode);
+        }
+
+        await using var restarted = new AppFactory(database);
+        using var browser = restarted.CreateBrowser();
+        await browser.LogInAsync("idil", PostgresFixture.Password);
+
+        Assert.True(await browser.IsLoggedInAsync());
+    }
 }

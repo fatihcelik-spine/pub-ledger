@@ -1,0 +1,27 @@
+@page "/giris"
+@model LoginModel
+@{
+    ViewData["Title"] = "Giriş";
+    var userNameInvalid = ViewData.ModelState["UserName"]?.Errors.Count > 0;
+    var passwordInvalid = ViewData.ModelState["Password"]?.Errors.Count > 0;
+}
+<h1>pub-ledger</h1>
+<form method="post" novalidate>
+    @if (Model.Failed)
+    {
+        <p class="alert" role="alert" id="login-error">Kullanıcı adı veya parola hatalı. Art arda 5 hatalı denemede hesap 15 dakika kilitlenir.</p>
+    }
+    <div class="field">
+        <label asp-for="UserName">Kullanıcı adı</label>
+        <input asp-for="UserName" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required
+               aria-describedby="UserName-error" aria-invalid="@(userNameInvalid ? "true" : "false")">
+        <span asp-validation-for="UserName" id="UserName-error" class="error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Password">Parola</label>
+        <input asp-for="Password" type="password" autocomplete="current-password" required
+               aria-describedby="Password-error" aria-invalid="@(passwordInvalid ? "true" : "false")">
+        <span asp-validation-for="Password" id="Password-error" class="error"></span>
+    </div>
+    <button type="submit">Giriş yap</button>
+</form>

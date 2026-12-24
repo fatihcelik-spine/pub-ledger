@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using PubLedger.Web.Shared.Data;
 
@@ -8,6 +10,9 @@ public static class IdentitySetup
 {
     public const int MinPasswordLength = 12;
     public const int MaxPasswordLength = 128;
+    public const string LoginPath = "/giris";
+    public const string ReturnUrlParameter = "donus";
+    public static readonly TimeSpan IdleTimeout = TimeSpan.FromHours(12);
     public const string AllowedUserNameCharacters =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
 
@@ -28,6 +33,38 @@ public static class IdentitySetup
                 options.Password.RequireNonAlphanumeric = false;
             })
             .AddEntityFrameworkStores<AppDbContext>();
+        services.AddScoped<SignInService>();
+
+        services.ConfigureApplicationCookie(options =>
+        {
+            options.Cookie.Name = "publedger";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.LoginPath = LoginPath;
+            options.ReturnUrlParameter = ReturnUrlParameter;
+            options.ExpireTimeSpan = IdleTimeout;
+            options.SlidingExpiration = true;
+
+            // Varsayılan yalnız sürenin yarısı geçince yeniler; "12 saat hareketsizlik" her istekte yenilenmeyi ister.
+            options.Events.OnCheckSlidingExpiration = context =>
+            {
+                context.ShouldRenew = true;
+                return Task.CompletedTask;
+            };
+
+            // Hata sayfası yeniden yürütülürken veritabanına gidilmez: hata zaten veritabanı olabilir.
+            var validatePrincipal = options.Events.OnValidatePrincipal;
+            options.Events.OnValidatePrincipal = context =>
+                context.HttpContext.Features.Get<IExceptionHandlerFeature>() is null
+                    ? validatePrincipal(context)
+                    : Task.CompletedTask;
+        });
+        services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+
+        // Varsayılan ret: açıkça anonim işaretlenmeyen her şey giriş ister.
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         return services;
     }
 }
