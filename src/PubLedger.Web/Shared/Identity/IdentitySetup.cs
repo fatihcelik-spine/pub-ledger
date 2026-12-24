@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using PubLedger.Web.Shared.Data;
 
 namespace PubLedger.Web.Shared.Identity;
@@ -49,6 +50,11 @@ public static class IdentitySetup
             })
             .AddEntityFrameworkStores<AppDbContext>();
         services.AddScoped<SignInService>();
+        services.AddScoped<TwoFactorService>();
+        services.AddScoped<PendingSteps>();
+        services.AddAuthentication()
+            .AddCookie(PendingSteps.LoginScheme, options => PendingSteps.Configure(options, "publedger-giris"))
+            .AddCookie(PendingSteps.ChangeScheme, options => PendingSteps.Configure(options, "publedger-degisiklik"));
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -79,6 +85,7 @@ public static class IdentitySetup
         // güvenlik damgası hiç denetlenmez ve parola sıfırlama açık oturumları düşürmez.
         services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+        services.Configure<CookieTempDataProviderOptions>(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
         // Varsayılan ret: açıkça anonim işaretlenmeyen her şey giriş ister.
         services.AddAuthorizationBuilder()

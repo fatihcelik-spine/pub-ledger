@@ -12,8 +12,6 @@ public class LoginTests(PostgresFixture postgres)
         "Kullanıcı adı veya parola hatalı. Art arda 5 hatalı denemede hesap 15 dakika kilitlenir.";
 
     [Theory]
-    [InlineData("idil", "İdil Sahip", "Sahip")]
-    [InlineData("İDİL", "İdil Sahip", "Sahip")]
     [InlineData("mert", "Mert Müdür", "Müdür")]
     [InlineData(" Mert ", "Mert Müdür", "Müdür")]
     public async Task Login_WithCorrectPassword_ShowsOwnNameAndRole(string userName, string displayName, string role)
@@ -52,12 +50,12 @@ public class LoginTests(PostgresFixture postgres)
         using var browser = app.CreateBrowser();
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            await browser.LogInAsync("idil", "yanlis bir parola");
+            await browser.LogInAsync("mert", "yanlis bir parola");
         }
 
-        var response = await browser.LogInAsync("idil", PostgresFixture.Password);
+        var response = await browser.LogInAsync("mert", PostgresFixture.Password);
 
-        await AssertRejectedAsync(response, "idil");
+        await AssertRejectedAsync(response, "mert");
     }
 
     [Theory]

@@ -1,0 +1,195 @@
+using System.Globalization;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Identity;
+using Net.Codecrete.QrCodeGenerator;
+using PubLedger.Core.Shared;
+using PubLedger.Web.Shared.Data;
+
+namespace PubLedger.Web.Shared.Identity;
+
+public enum StepOutcome
+{
+    Accepted,
+
+    /// <summary>Kod hatalı, kullanılmış veya hesap kilitli; hangisi olduğu ayırt edilmez.</summary>
+    Rejected,
+
+    /// <summary>Hesap bu arada değişti; işlem baştan başlamalı.</summary>
+    Expired,
+}
+
+/// <summary>Kurulum ekranında gösterilen anahtar: karekodun SVG yolu ve elle girilecek yazımı.</summary>
+public sealed record AuthenticatorKey(string Text, string QrPath, int QrSize);
+
+/// <summary>
+/// Sahip'in ikinci adımı (docs/security.md). Her karar, kilitlenip taze okunan hesap satırında verilir:
+/// aynı anda gelen istekler bir kodu iki kez kullanamaz ve 5 hak sınırını aşamaz.
+/// </summary>
+public sealed class TwoFactorService(
+    AppDbContext db,
+    SignInManager<AppUser> signIn,
+    PendingSteps pending,
+    IDataProtectionProvider protection,
+    TimeProvider clock)
+{
+    private const string Issuer = "pub-ledger";
+    private const int QrBorder = 4;
+
+    public Task<StepOutcome> CompleteLoginWithCodeAsync(PendingStep step, string code) =>
+        CompleteLoginAsync(step, user => TryUseTotp(user, code));
+
+    public Task<StepOutcome> CompleteLoginWithRecoveryCodeAsync(PendingStep step, string code) =>
+        CompleteLoginAsync(step, user => TryUseRecoveryCode(user, code));
+
+    /// <summary>Yeni telefonun ilk kodu. Doğruysa kurtarma kodları üretilir; hesapta henüz bir şey değişmez.</summary>
+    public async Task<StepOutcome> VerifyNewKeyAsync(PendingStep step, string code)
+    {
+        if (step is not { NewKey: { } key, VerifiedStep: null })
+        {
+            return StepOutcome.Expired;
+        }
+
+        long? verified = null;
+        var (outcome, _) = await DecideAsync(step, user =>
+        {
+            verified = Totp.FindStep(key, code, clock.GetUtcNow(), lastAccepted: null);
+            return verified is not null;
+        });
+        if (outcome == StepOutcome.Accepted)
+        {
+            await pending.SaveAsync(step with { VerifiedStep = verified, NewRecoveryCodes = RecoveryCodes.NewSet() });
+        }
+
+        return outcome;
+    }
+
+    /// <summary>"Kodları kaydettim": yeni anahtar ve kodlar ancak burada geçerli olur, eskileri düşer.</summary>
+    public async Task<StepOutcome> ConfirmAsync(PendingStep step)
+    {
+        if (step.NewRecoveryCodes.Length == 0 || (step.NewKey is not null && step.VerifiedStep is null))
+        {
+            return StepOutcome.Expired;
+        }
+
+        var (outcome, user) = await DecideAsync(step, user =>
+        {
+            if (step.NewKey is not null)
+            {
+                user.ProtectedTotpKey = Protector(user).Protect(Convert.ToBase64String(step.NewKey));
+                user.LastTotpStep = step.VerifiedStep;
+            }
+
+            user.RecoveryCodeHashes = [.. step.NewRecoveryCodes.Select(RecoveryCodes.Hash)];
+            user.EndSessions();
+            if (step.Kind == PendingKind.LoginSetup)
+            {
+                user.ClearFailures();
+            }
+
+            return true;
+        });
+        return await FinishAsync(step, outcome, user);
+    }
+
+    public async Task<AuthenticatorKey> DescribeAsync(PendingStep step)
+    {
+        var user = await db.Users.FindAsync(step.UserId);
+        var secret = Totp.ToBase32(step.NewKey);
+        var account = Uri.EscapeDataString($"{Issuer}:{user?.UserName}");
+        var qr = QrCode.EncodeText($"otpauth://totp/{account}?secret={secret}&issuer={Issuer}", QrCode.Ecc.Medium);
+        return new AuthenticatorKey(
+            string.Join(' ', secret.Chunk(4).Select(group => new string(group))),
+            qr.ToGraphicsPath(QrBorder),
+            qr.Size + (2 * QrBorder));
+    }
+
+    private async Task<StepOutcome> CompleteLoginAsync(PendingStep step, Func<AppUser, bool> tryUse)
+    {
+        if (step.Kind != PendingKind.LoginCode)
+        {
+            return StepOutcome.Expired;
+        }
+
+        var (outcome, user) = await DecideAsync(step, user =>
+        {
+            if (!tryUse(user))
+            {
+                return false;
+            }
+
+            user.ClearFailures();
+            return true;
+        });
+        return await FinishAsync(step, outcome, user);
+    }
+
+    private async Task<StepOutcome> FinishAsync(PendingStep step, StepOutcome outcome, AppUser? user)
+    {
+        if (outcome == StepOutcome.Accepted)
+        {
+            await pending.ClearAsync(PendingSteps.SchemeOf(step.Kind));
+            await signIn.SignInAsync(user!, isPersistent: false);
+        }
+
+        return outcome;
+    }
+
+    /// <param name="accept">Satır kilidi altında çalışır; false dönerse deneme hatalı sayılır.</param>
+    private async Task<(StepOutcome Outcome, AppUser? User)> DecideAsync(PendingStep step, Func<AppUser, bool> accept)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var user = await db.LockUserAsync(step.UserId);
+
+        // Kurulum yalnız ikinci adımı olmayan hesapta, diğer işlemler yalnız olanda sürer: parolayı bilen
+        // biri kurulum sayfasından ikinci adımı atlayamaz.
+        var needsSetup = step.Kind == PendingKind.LoginSetup;
+        if (user is null || user.SecurityStamp != step.SecurityStamp || needsSetup != (user.ProtectedTotpKey is null))
+        {
+            return (StepOutcome.Expired, null);
+        }
+
+        var now = clock.GetUtcNow();
+        if (user.IsLockedAt(now))
+        {
+            return (StepOutcome.Rejected, null);
+        }
+
+        var accepted = accept(user);
+        if (!accepted)
+        {
+            user.RegisterFailure(now);
+        }
+
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return (accepted ? StepOutcome.Accepted : StepOutcome.Rejected, user);
+    }
+
+    private bool TryUseTotp(AppUser user, string code)
+    {
+        var key = Convert.FromBase64String(Protector(user).Unprotect(user.ProtectedTotpKey!));
+        if (Totp.FindStep(key, code, clock.GetUtcNow(), user.LastTotpStep) is not { } step)
+        {
+            return false;
+        }
+
+        user.LastTotpStep = step;
+        return true;
+    }
+
+    private static bool TryUseRecoveryCode(AppUser user, string code)
+    {
+        var hash = RecoveryCodes.Hash(code);
+        if (!user.RecoveryCodeHashes.Contains(hash))
+        {
+            return false;
+        }
+
+        user.RecoveryCodeHashes = [.. user.RecoveryCodeHashes.Where(other => other != hash)];
+        return true;
+    }
+
+    /// <summary>Hesaba bağlı amaç: bir hesabın şifreli anahtarı başka hesabın satırına taşınamaz.</summary>
+    private IDataProtector Protector(AppUser user) => protection.CreateProtector(
+        "PubLedger.TwoFactor", user.Id.ToString(CultureInfo.InvariantCulture));
+}

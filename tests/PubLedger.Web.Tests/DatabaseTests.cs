@@ -59,12 +59,12 @@ public class DatabaseTests(PostgresFixture postgres)
             Assert.Equal(CliCommands.Success, (await first.RunCommandAsync("migrate")).ExitCode);
             Assert.Equal(
                 CliCommands.Success,
-                (await first.AddUserAsync("idil", "İdil", "Sahip", PostgresFixture.Password)).ExitCode);
+                (await first.AddUserAsync("mert", "Mert", "Müdür", PostgresFixture.Password)).ExitCode);
         }
 
         await using var restarted = new AppFactory(database);
         using var browser = restarted.CreateBrowser();
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
 
         Assert.True(await browser.IsLoggedInAsync());
     }

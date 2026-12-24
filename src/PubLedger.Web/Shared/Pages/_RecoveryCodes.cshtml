@@ -1,0 +1,12 @@
+@model IReadOnlyList<string>
+<p>Telefonunuz yanınızda değilse bu kodlardan biriyle giriş yapabilirsiniz. Her kod bir kez geçer.</p>
+<ul class="codes" id="recovery-codes">
+    @foreach (var code in Model)
+    {
+        <li><code>@code</code></li>
+    }
+</ul>
+<p class="notice">Bu kodlar bir daha gösterilmez. Telefonunuzdan ayrı bir yerde saklayın.</p>
+<form method="post">
+    <button type="submit">Kodları kaydettim</button>
+</form>

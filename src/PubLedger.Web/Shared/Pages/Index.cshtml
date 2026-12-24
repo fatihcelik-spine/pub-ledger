@@ -4,6 +4,10 @@
     ViewData["Title"] = "Ana sayfa";
 }
 <h1>pub-ledger</h1>
+@if (Model.RemainingCodes is { } remaining)
+{
+    <p class="notice" role="status" id="recovery-notice">Kurtarma koduyla giriş yaptınız. Kalan kod: @remaining.</p>
+}
 <p class="identity"><strong id="display-name">@Model.DisplayName</strong> <span id="role">@Model.Role</span></p>
 <form method="post" asp-page="/Shared/Pages/Logout">
     <button type="submit">Çıkış</button>

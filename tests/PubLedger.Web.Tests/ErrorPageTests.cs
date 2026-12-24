@@ -31,7 +31,7 @@ public class ErrorPageTests(PostgresFixture postgres)
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
         using var browser = app.CreateBrowser();
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
         await postgres.DropDatabaseAsync(app.ConnectionString);
         app.Clock.Advance(TimeSpan.FromMinutes(minutesLater));
 
@@ -45,7 +45,7 @@ public class ErrorPageTests(PostgresFixture postgres)
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
         using var browser = app.CreateBrowser();
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
         await postgres.DropDatabaseAsync(app.ConnectionString);
         app.Clock.Advance(TimeSpan.FromMinutes(1));
 

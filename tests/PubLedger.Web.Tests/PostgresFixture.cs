@@ -51,6 +51,14 @@ public sealed class PostgresFixture : IAsyncLifetime
         return app;
     }
 
+    /// <summary>Aynı uygulama, Sahip'in ikinci adımı kurulmuş olarak.</summary>
+    public async Task<(AppFactory App, Owner Owner)> CreateAppWithOwnerAsync()
+    {
+        var app = await CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        return (app, await browser.SetUpOwnerAsync(app.Clock));
+    }
+
     public async Task DropDatabaseAsync(string connectionString)
     {
         var name = new NpgsqlConnectionStringBuilder(connectionString).Database;

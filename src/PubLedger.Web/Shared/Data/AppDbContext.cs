@@ -27,6 +27,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
             .SingleOrDefaultAsync();
     }
 
+    /// <summary>İkinci adım yalnız Sahip hesabında vardır ve orada zorunludur (spec 0002, R-1).</summary>
+    public Task<bool> IsOwnerAsync(long userId) =>
+        UserRoles.AnyAsync(userRole => userRole.UserId == userId
+            && Roles.Any(role => role.Id == userRole.RoleId && role.Name == AppRoles.Owner));
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

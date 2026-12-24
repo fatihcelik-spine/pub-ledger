@@ -24,8 +24,14 @@ public class LoginModel(SignInService signIn) : PageModel
 
     public bool Failed { get; private set; }
 
-    public IActionResult OnGet() =>
-        User.Identity?.IsAuthenticated == true ? RedirectToTarget() : Page();
+    /// <summary>Yarım kalan girişin süresi dolduysa giriş sayfası bunu söyler.</summary>
+    public bool Expired { get; private set; }
+
+    public IActionResult OnGet([FromQuery(Name = PendingSteps.ExpiredParameter)] string? expired)
+    {
+        Expired = expired is not null;
+        return User.Identity?.IsAuthenticated == true ? LocalRedirect(Target) : Page();
+    }
 
     public async Task<IActionResult> OnPostAsync()
     {
@@ -34,16 +40,20 @@ public class LoginModel(SignInService signIn) : PageModel
             return Page();
         }
 
-        if (await signIn.SignInAsync(UserName!, Password!))
+        switch (await signIn.SignInAsync(UserName!, Password!, Target))
         {
-            return RedirectToTarget();
+            case PasswordOutcome.SignedIn:
+                return LocalRedirect(Target);
+            case PasswordOutcome.CodeRequired:
+                return LocalRedirect(PendingSteps.CodePath);
+            case PasswordOutcome.SetupRequired:
+                return LocalRedirect(PendingSteps.SetupPath);
+            default:
+                Failed = true;
+                return Page();
         }
-
-        Failed = true;
-        return Page();
     }
 
     /// <summary>Uygulama dışına işaret eden dönüş adresi yok sayılır.</summary>
-    private LocalRedirectResult RedirectToTarget() =>
-        LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
+    private string Target => Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/";
 }
