@@ -31,6 +31,36 @@ public class LockoutTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Login_AfterLockoutExpires_AllowsFiveNewAttempts()
+    {
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        await FailAsync(browser, times: 5);
+        app.Clock.Advance(TimeSpan.FromMinutes(15));
+
+        await FailAsync(browser, times: 4);
+        await browser.LogInAsync("idil", PostgresFixture.Password);
+
+        Assert.True(await browser.IsLoggedInAsync());
+    }
+
+    [Theory]
+    [InlineData("idil")]
+    [InlineData("kimse")]
+    public async Task Login_WhetherOrNotAccountExists_VerifiesOnePasswordHash(string userName)
+    {
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        var hasher = new InterceptingHasher(() => { });
+        await using var intercepted = new AppFactory(
+            app.ConnectionString, services => services.AddSingleton<IPasswordHasher<AppUser>>(hasher));
+        using var browser = intercepted.CreateBrowser();
+
+        await browser.LogInAsync(userName, WrongPassword);
+
+        Assert.Equal(1, hasher.Calls);
+    }
+
+    [Fact]
     public async Task Login_AfterFourFailures_SucceedsAndResetsTheCounter()
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
