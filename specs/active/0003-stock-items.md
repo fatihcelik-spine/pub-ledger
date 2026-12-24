@@ -88,8 +88,8 @@ dışındadır.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 (onaydan sonra yalnız `Sensitive area` satırının yazımı düzeltildi) |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 2 / 0 / 1 (inceleme + doğrulama; plan kontrolünde ayrıca 4 real) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 (canlı ortam yok) |
