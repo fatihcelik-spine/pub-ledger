@@ -116,8 +116,8 @@ yapılmaz.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 2 / 1 / 3 (inceleme + doğrulama; plan kontrolünde ayrıca 12 real) |
+| Regressions introduced | 1 (L-4, L-1 düzeltmesinden; B-8 olarak ertelendi) |
+| Bugs escaped to production | 0 (canlı ortam yok) |
