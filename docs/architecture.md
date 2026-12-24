@@ -21,7 +21,9 @@ Kök: `PubLedger.sln`, `global.json`, `Directory.Packages.props`; uygulama proje
 | `PubLedger.Web.Tests` | Web projesinin mimari testleri (Docker'sız) + entegrasyon testleri (WebApplicationFactory + Testcontainers PostgreSQL, AngleSharp) | `Web` |
 
 ## Modules / components and ownership
-Modüller iki projede aynı adlı klasörlerdir (`Core/<Module>`, `Web/<Module>`).
+Modüller iki projede aynı adlı klasörlerdir (`Core/<Module>`, `Web/<Module>`). Tek `DbContext` ve migration'lar
+`Shared`'dadır; her modül varlıklarını ve EF eşlemesini (`IEntityTypeConfiguration`) kendi klasöründe tutar, `Shared` onları
+adıyla bilmez.
 
 | Module | Single responsibility | Owns |
 |---|---|---|

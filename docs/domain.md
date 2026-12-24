@@ -23,7 +23,7 @@ sistem); birden fazla şube; TL dışında para birimi.
 | Satış dosyası (`SalesImport`) | Harici sistemden alınan, bir iş gününün ürün bazlı satışı (ürün adı, adet, KDV dahil tutar). | Ödeme tipi kırılımı içermez. 1 dosya = 1 iş günü. |
 | Ürün (`Product`) | Menüde satılan kalem; KDV oranı ve reçetesi vardır. | Stok kalemi değildir (bir kokteyl birden çok stok kalemi tüketir). |
 | Ürün eşleştirme (`ProductAlias`) | Excel'deki ürün adı ↔ uygulamadaki ürün. | Bilinmeyen ad sessizce atlanmaz. |
-| Stok kalemi (`StockItem`) | Depoda sayılan şey (votka, limon, bardak bira fıçısı…); temel birimi vardır. | Ürün değildir. |
+| Stok kalemi (`StockItem`) | Depoda sayılan şey (votka, limon, bardak bira fıçısı…); tekil bir adı ve temel birimi vardır. Silinmez, pasife alınır. | Ürün değildir. |
 | Temel birim (`BaseUnit`) | ml, g veya adet. Reçete ve sayım bu birime çevrilir. | Alış birimi (70 cl şişe, 24'lü koli) çevrim katsayısıyla dönüştürülür. |
 | Reçete (`Recipe`) | Bir ürünün bir adedinin tükettiği stok kalemleri ve temel birim miktarları. | |
 | Teorik tüketim (`TheoreticalUsage`) | Satılan adet × reçete; bir dönem için stok kalemi bazında. | Gerçek tüketim sayımdan çıkar. |
@@ -64,7 +64,7 @@ sistem); birden fazla şube; TL dışında para birimi.
 - **BR-9:** Kapanmış bir gün sonu düzenlenmez; düzeltme yalnız Sahip düzeltmesiyle yapılır (BR-20).
 
 **Stok**
-- **BR-10:** Her stok kaleminin bir temel birimi vardır; reçeteler temel birimle yazılır; alış birimi çevrim katsayısıyla temel birime dönüşür.
+- **BR-10:** Her stok kaleminin bir temel birimi vardır; reçeteler temel birimle yazılır; alış birimi çevrim katsayısıyla temel birime dönüşür. İki kalem aynı adı taşıyamaz (Türkçe büyük/küçük harf farkı gözetilmez, pasif kalemler dahil). Temel birim, kalem bir reçetede, sayımda, fire kaydında veya faturada kullanıldıktan sonra değişmez.
 - **BR-11:** Sayım haftalık, tam sayımdır ve bir iş gününün sonuna bağlanır. Açık şişe 0,1 şişe adımlarıyla girilir.
 - **BR-12:** Kaçak = (önceki sayım + alışlar − teorik tüketim − fire) − yeni sayım; stok kalemi bazında, miktar ve TL (ağırlıklı ortalama maliyetle) olarak raporlanır.
 - **BR-13:** Fire (zayi, ikram, personel tüketimi) ayrı bir kayıttır; girilmeyen fire kaçak olarak görünür.
