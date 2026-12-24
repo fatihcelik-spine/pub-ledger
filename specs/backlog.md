@@ -21,3 +21,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: kısa Türkçe bir durum sayfası (`UseStatusCodePagesWithReExecute`); metni önce spec'te tanımlansın — Deferred by: fatihcelik-spine, 2026-12-24, yeni bir arayüz durumu, 0001'de metni yok
 - **B-3** — Başka modülün `.cshtml` görünümü kendi `@namespace`'ini yazmazsa mimari kuralı 2'den kaçabilir — Source: spec 0001, review round 1 (tests/Architecture/ArchitectureRules.cs:64) — Severity: Info
   — Recommendation: ikinci modülün ilk sayfasını getiren spec'te görünümlerin modül ad alanında olduğunu doğrulayan test eklensin — Deferred by: fatihcelik-spine, 2026-12-24, bugün başka modül yok
+- **B-4** — Girişte parola özeti yeni ayara yükseltilmiyor (`SuccessRehashNeeded` yalnız başarı sayılıyor) — Source: spec 0001, review round 2 (src/PubLedger.Web/Shared/Identity/SignInService.cs:46) — Severity: Info
+  — Recommendation: 0002 parola işlemlerine dokunurken özet satır kilidi altında yenilensin — Deferred by: fatihcelik-spine, 2026-12-24, bugün bütün özetler aynı ayarla üretiliyor
