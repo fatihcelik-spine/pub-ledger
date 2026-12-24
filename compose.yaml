@@ -11,5 +11,11 @@ services:
       - "127.0.0.1:5433:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # -h gerekli: ilk kurulumdaki geçici sunucu yalnız soketi dinler.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "publedger", "-d", "publedger"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
 volumes:
   db-data:
