@@ -23,7 +23,7 @@ public class ErrorPageTests(PostgresFixture postgres)
         await AssertGenericErrorAsync(response);
     }
 
-    /// <param name="minutesLater">31: Identity'nin 30 dakikalık oturum doğrulaması da veritabanına gider.</param>
+    /// <param name="minutesLater">0'dan büyükse oturum doğrulaması da veritabanına gider ve hata oradan gelir.</param>
     [Theory]
     [InlineData(0)]
     [InlineData(31)]

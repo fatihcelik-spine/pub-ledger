@@ -1,4 +1,7 @@
 using System.Net;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using PubLedger.Web.Shared.Data;
 using Xunit;
 
 namespace PubLedger.Web.Tests;
@@ -91,5 +94,26 @@ public class SessionTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.True(await browser.IsLoggedInAsync());
+    }
+
+    [Fact]
+    public async Task Session_WhenSecurityStampChanges_EndsEvenIfActive()
+    {
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsync("mert", PostgresFixture.Password);
+        app.Clock.Advance(TimeSpan.FromMinutes(20));
+        Assert.True(await browser.IsLoggedInAsync());
+
+        await using (var scope = app.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Users
+                .ExecuteUpdateAsync(
+                    update => update.SetProperty(user => user.SecurityStamp, "degisti"),
+                    TestContext.Current.CancellationToken);
+        }
+
+        app.Clock.Advance(TimeSpan.FromMinutes(20));
+        Assert.False(await browser.IsLoggedInAsync());
     }
 }

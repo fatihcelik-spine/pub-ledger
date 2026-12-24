@@ -60,6 +60,9 @@ public static class IdentitySetup
                     ? validatePrincipal(context)
                     : Task.CompletedTask;
         });
+        // Her istekte yenilenen çerez veriliş zamanını da yeniler; aralık sıfır olmazsa etkin oturumda
+        // güvenlik damgası hiç denetlenmez ve parola sıfırlama açık oturumları düşürmez.
+        services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.Zero);
         services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
 
         // Varsayılan ret: açıkça anonim işaretlenmeyen her şey giriş ister.

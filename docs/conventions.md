@@ -56,6 +56,7 @@ Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kay
 - HTMX POST'ları antiforgery token'ını başlıkta göndermezse 400 döner — token başlığı tek yerde, layout'ta ayarlanır — from bootstrap 2026-12-17
 - EF Core: eşzamanlılık belirteci Postgres'te `xmin`; lazy loading açık kalırsa raporlarda N+1 — lazy loading kapalı, ihtiyaç olan ilişki `Include`/projeksiyonla — from bootstrap 2026-12-17
 - `<form action="…">` elle yazılırsa Razor antiforgery token'ı eklemez, gönderim 400 döner — `asp-page` kullan — from spec 0001
+- Her istekte yenilenen kayan oturum `IssuedUtc`'yi sıfırlar, `SecurityStampValidator` hiç çalışmaz — `ValidationInterval` sıfır yapılır — from spec 0001
 - Testcontainers Docker ister — Docker yoksa tam profil kırmızıdır; `check.conf` `requires` satırı bunu en başta söyler — from bootstrap 2026-12-17
 
 ## Enforced by tooling
