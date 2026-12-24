@@ -6,8 +6,8 @@ namespace PubLedger.Core.Shared;
 /// <summary>Kullanıcının yazdığı adların tek temizleme ve karşılaştırma yeri (docs/conventions.md, Known traps).</summary>
 public static class Names
 {
-    // Unicode'da karakter olmayan bu değer Normalize'da hata verir.
-    private const char NonCharacter = '\uFFFE';
+    // Görünmeyen boşluklar (yapıştırılan metinle gelir) ve Normalize'da hata veren U+FFFE.
+    private const string OtherSeparators = "\u200B\uFEFF\uFFFE";
 
     private static readonly CultureInfo _turkish = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -16,7 +16,7 @@ public static class Names
     {
         // Kontrol karakterleri de ayırıcıdır: PostgreSQL metinde NUL kabul etmez.
         var separated = string.Concat((typed ?? "").Select(c =>
-            char.IsWhiteSpace(c) || char.IsControl(c) || c == NonCharacter ? ' ' : c));
+            char.IsWhiteSpace(c) || char.IsControl(c) || OtherSeparators.Contains(c) ? ' ' : c));
 
         // NFC: aynı görünen "ş" tek karakter de olabilir, "s" ile çengel de.
         return string.Join(' ', separated.Split(' ', StringSplitOptions.RemoveEmptyEntries))
