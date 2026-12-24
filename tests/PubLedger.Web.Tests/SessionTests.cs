@@ -38,16 +38,18 @@ public class SessionTests(PostgresFixture postgres)
         Assert.Equal(expected, await browser.IsLoggedInAsync());
     }
 
-    [Fact]
-    public async Task Session_WithEarlyRequest_IsExtendedFromThatRequest()
+    [Theory]
+    [InlineData(20)]
+    [InlineData(300)]
+    public async Task Session_WithEarlyRequest_IsExtendedFromThatRequest(int minutesUntilRequest)
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
         using var browser = app.CreateBrowser();
         await browser.LogInAsync("mert", PostgresFixture.Password);
 
-        app.Clock.Advance(TimeSpan.FromHours(5));
+        app.Clock.Advance(TimeSpan.FromMinutes(minutesUntilRequest));
         Assert.True(await browser.IsLoggedInAsync());
-        app.Clock.Advance(TimeSpan.FromHours(11));
+        app.Clock.Advance(TimeSpan.FromHours(12) - TimeSpan.FromMinutes(5));
 
         Assert.True(await browser.IsLoggedInAsync());
     }
