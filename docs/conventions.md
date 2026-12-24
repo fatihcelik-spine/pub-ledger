@@ -60,7 +60,7 @@ Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kay
 - Testcontainers Docker ister — Docker yoksa tam profil kırmızıdır; `check.conf` `requires` satırı bunu en başta söyler — from bootstrap 2026-12-17
 
 ## Enforced by tooling
-Walking skeleton bunları `scripts/check`'e bağlar; o zamana dek plan.
+Hepsi `scripts/check`'in adımlarıdır (`scripts/check.conf`).
 - Derleyici: `Nullable` açık, `TreatWarningsAsErrors`, .NET analizörleri (`AnalysisLevel` latest-recommended).
 - Biçim: `dotnet format --verify-no-changes` + `.editorconfig`.
 - Mimari: yasak bağımlılık 1–3 (`docs/architecture.md`) — ArchUnitNET.

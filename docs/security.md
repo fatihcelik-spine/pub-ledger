@@ -5,7 +5,7 @@
 ## Secrets
 - Secrets never enter the repo, specs, prompts, or chat. `.env` is gitignored; provide `.env.example`.
 - Agents never print secret values, even when debugging.
-- Geliştirmede `dotnet user-secrets`, canlıda ortam değişkenleri (bağlantı dizesi, ilk kullanıcı parolası).
+- Geliştirmede `dotnet user-secrets`, canlıda ortam değişkenleri (bağlantı dizesi).
 - Gerçek satış Excel'leri ve gerçek veri dökümleri repoya girmez; testler sentetik veri kullanır.
 
 ## Input & output
@@ -23,7 +23,8 @@
   çıkılmaz ve gerçek veri girilmez). Oturum çerezi `Secure`, `HttpOnly`,
   `SameSite=Lax`; 12 saat hareketsizlikte düşer.
 - **Roller:** `Sahip`, `Müdür`. Başka rol yok.
-- **Varsayılan reddet:** global fallback policy = giriş yapmış kullanıcı; anonim erişim yalnız giriş sayfası.
+- **Varsayılan reddet:** global fallback policy = giriş yapmış kullanıcı; anonim erişim yalnız giriş sayfası,
+  statik dosyalar ve hata işlenirken gösterilen hata sayfası.
 - **`SahipOnly` politikası:** `Profitability` klasörünün tüm sayfalarına klasör bazında uygulanır;
   kâr/marj/sabit gider verisi döndüren sorgu servisleri de rolü ayrıca denetler (BR-19). Menüden
   gizlemek yetki sayılmaz. Sahip düzeltmesi (BR-20) de `SahipOnly`'dir.
