@@ -17,8 +17,8 @@ Kök: `PubLedger.sln`, `global.json`, `Directory.Packages.props`; uygulama proje
 |---|---|---|
 | `PubLedger.Core` | Saf alan kodu: `Money`, iş günü, kasa/kaçak/ortalama maliyet/kâr hesapları, iş kuralları | Hiçbir şey (BCL dışı paket yok) |
 | `PubLedger.Web` | Razor Pages + HTMX, EF Core `DbContext` + migration'lar (Npgsql), ASP.NET Core Identity, Excel içe aktarma (ClosedXML) | `Core` |
-| `PubLedger.Core.Tests` | Birim + mimari testleri (xUnit, NetArchTest) | `Core` |
-| `PubLedger.Web.Tests` | Entegrasyon testleri (WebApplicationFactory + Testcontainers PostgreSQL, AngleSharp) | `Web` |
+| `PubLedger.Core.Tests` | Birim + mimari testleri (xUnit, ArchUnitNET) | `Core` |
+| `PubLedger.Web.Tests` | Web projesinin mimari testleri (Docker'sız) + entegrasyon testleri (WebApplicationFactory + Testcontainers PostgreSQL, AngleSharp) | `Web` |
 
 ## Modules / components and ownership
 Modüller iki projede aynı adlı klasörlerdir (`Core/<Module>`, `Web/<Module>`).
@@ -42,8 +42,8 @@ Alış faturası (`Suppliers`) stok girişini `Inventory`'nin açık arayüzü �
   işlemi başlatan modülün servisinde koordine edilir.
 
 ## Forbidden dependencies (make them testable)
-1–3'ü mimari testleri (`PubLedger.Core.Tests`, NetArchTest) denetler; ihlal `scripts/check`'i
-kırmızıya düşürür. 4 tip bağımlılığı değil davranış olduğu için NetArchTest ile güvenilir
+1–3'ü mimari testleri (ArchUnitNET; çekirdek `PubLedger.Core.Tests`'te, web `PubLedger.Web.Tests`'te, ortak kural kodu `tests/Architecture/`) denetler; ihlal `scripts/check`'i
+kırmızıya düşürür. 4 tip bağımlılığı değil davranış olduğu için ArchUnitNET ile güvenilir
 denetlenemez: review'da denetlenir (`docs/conventions.md`, Enforced by tooling dışında).
 1. `PubLedger.Core` hiçbir altyapı paketine (`Microsoft.EntityFrameworkCore*`, `Microsoft.AspNetCore*`, `ClosedXML`, `Npgsql*`) ve `PubLedger.Web`'e bağımlı olamaz.
 2. Hiçbir modül `Profitability`'ye bağımlı olamaz; `Profitability` diğer modülleri yalnız okur.

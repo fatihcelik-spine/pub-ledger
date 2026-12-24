@@ -17,3 +17,13 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 
 - **B-1** — Barındırma ve yedekleme kararı verilmedi (uygulama sunucusu, yönetilen PostgreSQL, günlük yedek, bölge) — Source: bootstrap 2026-12-17 — Severity: Medium
   — Recommendation: Faz 1'in ilk ship'inden önce karar verilsin; günlük yedekli yönetilen PostgreSQL + AB/TR bölgesinde küçük bir container sunucusu; HTTPS ve HSTS `docs/security.md`'ye göre — Deferred by: fatihcelik-spine, 2026-12-17, walking skeleton ve ilk özellikler canlı ortam gerektirmiyor
+- **B-2** — 400 (eskimiş koruma belirteci) ve 404 yanıtları kullanıcıya boş sayfa gösteriyor — Source: spec 0001, review round 1 (src/PubLedger.Web/Program.cs:37) — Severity: Low
+  — Recommendation: kısa Türkçe bir durum sayfası (`UseStatusCodePagesWithReExecute`); metni önce spec'te tanımlansın — Deferred by: fatihcelik-spine, 2026-12-24, yeni bir arayüz durumu, 0001'de metni yok
+- **B-3** — Başka modülün `.cshtml` görünümü kendi `@namespace`'ini yazmazsa mimari kuralı 2'den kaçabilir — Source: spec 0001, review round 1 (tests/Architecture/ArchitectureRules.cs:64) — Severity: Info
+  — Recommendation: ikinci modülün ilk sayfasını getiren spec'te görünümlerin modül ad alanında olduğunu doğrulayan test eklensin — Deferred by: fatihcelik-spine, 2026-12-24, bugün başka modül yok
+- **B-4** — Girişte parola özeti yeni ayara yükseltilmiyor (`SuccessRehashNeeded` yalnız başarı sayılıyor) — Source: spec 0001, review round 2 (src/PubLedger.Web/Shared/Identity/SignInService.cs:46) — Severity: Info
+  — Recommendation: 0002 parola işlemlerine dokunurken özet satır kilidi altında yenilensin — Deferred by: fatihcelik-spine, 2026-12-24, bugün bütün özetler aynı ayarla üretiliyor
+- **B-5** — Açık verisi sunmayan bir NuGet kaynağında `vulnerable` ve `build` adımları açık paketle de yeşil kalıyor — Source: spec 0001, VERIFY round 1 (scripts/check.conf, vulnerable) — Severity: Low
+  — Recommendation: repoya `<clear />` + nuget.org içeren `nuget.config` eklensin — Deferred by: fatihcelik-spine, 2026-12-24, yalnız kaynak ayarı farklı bir makinede oluşur
+- **B-6** — Çerez testi `CookieSecurePolicy.Always` ile `SameAsRequest`'i ayırt etmiyor — Source: spec 0001, VERIFY round 1 (tests/PubLedger.Web.Tests/SessionTests.cs) — Severity: Info
+  — Recommendation: ayar `Always` olarak ya da HTTP istekle doğrulansın; B-1 ile birlikte — Deferred by: fatihcelik-spine, 2026-12-24, TLS'i önündeki sunucunun sonlandırdığı barındırmada önem kazanır
