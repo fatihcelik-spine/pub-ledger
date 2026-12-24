@@ -1,0 +1,15 @@
+@page "/guvenlik"
+@model SecurityModel
+@{
+    ViewData["Title"] = "Güvenlik";
+}
+<h1>Güvenlik</h1>
+@if (Model.SecurityMessage is { } message)
+{
+    <p class="notice" role="status" id="security-message">@message</p>
+}
+<p id="two-factor-state">İki adımlı doğrulama açık</p>
+<p id="remaining-codes">Kalan kurtarma kodu: @Model.RemainingCodes</p>
+<p><a class="button" asp-page="SecurityVerify" asp-route-islem="@SecurityVerifyModel.Phone">Yeni telefon tanıt</a></p>
+<p><a class="button" asp-page="SecurityVerify" asp-route-islem="@SecurityVerifyModel.Codes">Kurtarma kodlarını yenile</a></p>
+<p><a asp-page="Index">Ana sayfa</a></p>

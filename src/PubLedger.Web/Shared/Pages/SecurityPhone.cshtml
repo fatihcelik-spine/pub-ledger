@@ -1,0 +1,22 @@
+@page "/guvenlik/telefon"
+@model SecurityPhoneModel
+@{
+    ViewData["Title"] = "Yeni telefon tanıt";
+    var codeInvalid = ViewData.ModelState["Code"]?.Errors.Count > 0;
+}
+<h1>Yeni telefon tanıt</h1>
+<partial name="_AuthenticatorKey" model="Model.Key" />
+<form method="post" novalidate>
+    @if (Model.Failed)
+    {
+        <p class="alert" role="alert" id="step-error">Kod doğrulanamadı. Art arda 5 hatalı denemede hesap 15 dakika kilitlenir.</p>
+    }
+    <div class="field">
+        <label asp-for="Code">Doğrulama kodu</label>
+        <input asp-for="Code" type="text" inputmode="numeric" autocomplete="one-time-code" autocapitalize="none" autocorrect="off" spellcheck="false" required
+               aria-describedby="@(Model.Failed ? "step-error " : "")Code-error" aria-invalid="@(codeInvalid ? "true" : "false")">
+        <span asp-validation-for="Code" id="Code-error" class="error"></span>
+    </div>
+    <button type="submit">Doğrula</button>
+</form>
+<p><a asp-page="Security">Güvenlik sayfasına dön</a></p>

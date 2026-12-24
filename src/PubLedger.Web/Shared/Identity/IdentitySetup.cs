@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using PubLedger.Core.Shared;
 using PubLedger.Web.Shared.Data;
 
 namespace PubLedger.Web.Shared.Identity;
@@ -14,6 +15,8 @@ public static class IdentitySetup
     public const int MaxPasswordLength = 128;
     public const string KeyRingPathSetting = "KeyRing:Path";
     public const string LoginPath = "/giris";
+    public const string AccessDeniedPath = "/erisim-yok";
+    public const string OwnerOnlyPolicy = "SahipOnly";
     public const string ReturnUrlParameter = "donus";
     public static readonly TimeSpan IdleTimeout = TimeSpan.FromHours(12);
     public const string AllowedUserNameCharacters =
@@ -63,6 +66,7 @@ public static class IdentitySetup
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.LoginPath = LoginPath;
+            options.AccessDeniedPath = AccessDeniedPath;
             options.ReturnUrlParameter = ReturnUrlParameter;
             options.ExpireTimeSpan = IdleTimeout;
             options.SlidingExpiration = true;
@@ -89,6 +93,7 @@ public static class IdentitySetup
 
         // Varsayılan ret: açıkça anonim işaretlenmeyen her şey giriş ister.
         services.AddAuthorizationBuilder()
+            .AddPolicy(OwnerOnlyPolicy, policy => policy.RequireRole(Roles.Owner))
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         return services;
     }

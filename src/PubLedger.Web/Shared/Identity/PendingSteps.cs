@@ -40,6 +40,9 @@ public sealed class PendingSteps(IHttpContextAccessor accessor, TimeProvider clo
     public const string CodePath = "/giris/kod";
     public const string SetupPath = "/giris/kurulum";
     public const string SetupCodesPath = "/giris/kurulum/kodlar";
+    public const string SecurityPath = "/guvenlik";
+    public const string NewPhonePath = "/guvenlik/telefon";
+    public const string NewCodesPath = "/guvenlik/kodlar";
     public const string ExpiredLoginPath = $"{IdentitySetup.LoginPath}?{ExpiredParameter}=doldu";
     public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(10);
 
@@ -110,6 +113,13 @@ public sealed class PendingSteps(IHttpContextAccessor accessor, TimeProvider clo
             : null;
     }
 
+    /// <summary>Başka hesabın oturumunda başlamış değişiklik yok sayılır.</summary>
+    public async Task<PendingStep?> ReadChangeAsync(string? userId)
+    {
+        var step = await ReadAsync(ChangeScheme);
+        return step?.UserId.ToString(CultureInfo.InvariantCulture) == userId ? step : null;
+    }
+
     public Task ClearAsync(string scheme) => Context.SignOutAsync(scheme);
 
     public static string SchemeOf(PendingKind kind) =>
@@ -122,5 +132,13 @@ public sealed class PendingSteps(IHttpContextAccessor accessor, TimeProvider clo
         { Kind: PendingKind.LoginSetup, VerifiedStep: null } => SetupPath,
         { Kind: PendingKind.LoginSetup } => SetupCodesPath,
         _ => ExpiredLoginPath,
+    };
+
+    /// <summary>Güvenlik değişikliğinin ait olduğu sayfa; değişiklik yoksa güvenlik sayfası.</summary>
+    public static string ChangePageOf(PendingStep? step) => step switch
+    {
+        { Kind: PendingKind.NewPhone, VerifiedStep: null } => NewPhonePath,
+        { Kind: PendingKind.NewPhone or PendingKind.NewRecoveryCodes } => NewCodesPath,
+        _ => SecurityPath,
     };
 }

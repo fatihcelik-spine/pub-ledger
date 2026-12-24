@@ -1,4 +1,5 @@
 @page "/"
+@using PubLedger.Core.Shared
 @model IndexModel
 @{
     ViewData["Title"] = "Ana sayfa";
@@ -9,6 +10,10 @@
     <p class="notice" role="status" id="recovery-notice">Kurtarma koduyla giriş yaptınız. Kalan kod: @remaining.</p>
 }
 <p class="identity"><strong id="display-name">@Model.DisplayName</strong> <span id="role">@Model.Role</span></p>
+@if (Model.Role == Roles.Owner)
+{
+    <p><a asp-page="Security">Güvenlik</a></p>
+}
 <form method="post" asp-page="/Shared/Pages/Logout">
     <button type="submit">Çıkış</button>
 </form>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Net.Codecrete.QrCodeGenerator;
 using PubLedger.Core.Shared;
 using PubLedger.Web.Shared.Data;
@@ -29,6 +30,7 @@ public sealed class TwoFactorService(
     AppDbContext db,
     SignInManager<AppUser> signIn,
     PendingSteps pending,
+    IPasswordHasher<AppUser> hasher,
     IDataProtectionProvider protection,
     TimeProvider clock)
 {
@@ -40,6 +42,27 @@ public sealed class TwoFactorService(
 
     public Task<StepOutcome> CompleteLoginWithRecoveryCodeAsync(PendingStep step, string code) =>
         CompleteLoginAsync(step, user => TryUseRecoveryCode(user, code));
+
+    /// <summary>
+    /// Güvenlik değişikliğini başlatır: parola ile birlikte doğrulama kodu ya da kurtarma kodu ister.
+    /// Parola hatalıysa kod harcanmaz.
+    /// </summary>
+    public async Task<StepOutcome> BeginChangeAsync(long userId, PendingKind kind, string password, string code)
+    {
+        // Pahalı parola doğrulaması satır kilidinin dışında yapılır; özet kilit altında yeniden karşılaştırılır.
+        var candidate = await db.Users.AsNoTracking().SingleAsync(user => user.Id == userId);
+        var isValid = hasher.VerifyHashedPassword(candidate, candidate.PasswordHash!, password)
+            != PasswordVerificationResult.Failed;
+        var (outcome, user) = await DecideAsync(kind, userId, candidate.SecurityStamp!, user =>
+            isValid && user.PasswordHash == candidate.PasswordHash
+                && (TryUseTotp(user, code) || TryUseRecoveryCode(user, code)));
+        if (outcome == StepOutcome.Accepted)
+        {
+            await pending.StartAsync(kind, user!, PendingSteps.SecurityPath);
+        }
+
+        return outcome;
+    }
 
     /// <summary>Yeni telefonun ilk kodu. Doğruysa kurtarma kodları üretilir; hesapta henüz bir şey değişmez.</summary>
     public async Task<StepOutcome> VerifyNewKeyAsync(PendingStep step, string code)
@@ -134,16 +157,20 @@ public sealed class TwoFactorService(
         return outcome;
     }
 
+    private Task<(StepOutcome Outcome, AppUser? User)> DecideAsync(PendingStep step, Func<AppUser, bool> accept) =>
+        DecideAsync(step.Kind, step.UserId, step.SecurityStamp, accept);
+
     /// <param name="accept">Satır kilidi altında çalışır; false dönerse deneme hatalı sayılır.</param>
-    private async Task<(StepOutcome Outcome, AppUser? User)> DecideAsync(PendingStep step, Func<AppUser, bool> accept)
+    private async Task<(StepOutcome Outcome, AppUser? User)> DecideAsync(
+        PendingKind kind, long userId, string securityStamp, Func<AppUser, bool> accept)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
-        var user = await db.LockUserAsync(step.UserId);
+        var user = await db.LockUserAsync(userId);
 
         // Kurulum yalnız ikinci adımı olmayan hesapta, diğer işlemler yalnız olanda sürer: parolayı bilen
         // biri kurulum sayfasından ikinci adımı atlayamaz.
-        var needsSetup = step.Kind == PendingKind.LoginSetup;
-        if (user is null || user.SecurityStamp != step.SecurityStamp || needsSetup != (user.ProtectedTotpKey is null))
+        var needsSetup = kind == PendingKind.LoginSetup;
+        if (user is null || user.SecurityStamp != securityStamp || needsSetup != (user.ProtectedTotpKey is null))
         {
             return (StepOutcome.Expired, null);
         }
