@@ -61,13 +61,27 @@ public static class CliCommands
                     return Failure;
             }
         }
-        catch (Exception exception) when (exception.GetBaseException() is DbException or System.Net.Sockets.SocketException)
+        catch (Exception exception) when (IsDatabaseFailure(exception))
         {
             await error.WriteLineAsync(
                 "Veritabanı işlemi başarısız. Bağlantı ayarını ve 'migrate' komutunun çalıştırıldığını kontrol edin.");
             await error.WriteLineAsync(exception.GetBaseException().Message);
             return Failure;
         }
+    }
+
+    /// <summary>Zaman aşımı ve kopan bağlantıda en içteki hata DbException değildir; zincirin tamamına bakılır.</summary>
+    private static bool IsDatabaseFailure(Exception? exception)
+    {
+        for (; exception is not null; exception = exception.InnerException)
+        {
+            if (exception is DbException)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <returns>Hesap açıldıysa null, açılmadıysa nedeni.</returns>

@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PubLedger.Web.Shared.Cli;
@@ -65,5 +67,19 @@ public class DatabaseTests(PostgresFixture postgres)
         await browser.LogInAsync("idil", PostgresFixture.Password);
 
         Assert.True(await browser.IsLoggedInAsync());
+    }
+
+    [Fact]
+    public async Task Migrate_WhenDatabaseDoesNotAnswer_FailsWithMessage()
+    {
+        using var silentServer = new TcpListener(IPAddress.Loopback, 0);
+        silentServer.Start();
+        var port = ((IPEndPoint)silentServer.LocalEndpoint).Port;
+        await using var app = new AppFactory($"Host=127.0.0.1;Port={port};Database=x;Username=x;Password=x;Timeout=1");
+
+        var result = await app.RunCommandAsync("migrate");
+
+        Assert.Equal(CliCommands.Failure, result.ExitCode);
+        Assert.Contains("Veritabanı işlemi başarısız", result.Error, StringComparison.Ordinal);
     }
 }
