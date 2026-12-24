@@ -19,13 +19,19 @@
 ## AuthN / AuthZ
 - **AuthN:** ASP.NET Core Identity. Dışarıdan kayıt yok — kayıt sayfası kaldırılır; hesaplar Sahip'in
   çalıştırdığı bir komut satırı komutuyla açılır. Parola 12–128 karakter (tür zorunluluğu yok); 5 hatalı denemede 15 dk kilit.
-  **Sahip hesabında TOTP iki adımlı doğrulama zorunlu** (spec 0002; o tamamlanmadan canlıya
-  çıkılmaz ve gerçek veri girilmez). Oturum çerezi `Secure`, `HttpOnly`,
+  **Sahip hesabında TOTP iki adımlı doğrulama zorunlu ve kapatılamaz** (spec 0002): paroladan sonra 6 haneli
+  kod ya da tek kullanımlık kurtarma kodu. Hatalı parola ve kodlar aynı kilit sayacını artırır; Sahip'in
+  sayacı yalnız giriş tamamlanınca sıfırlanır. Yarım giriş oturum değildir, 10 dakikada biter. Oturum çerezi `Secure`, `HttpOnly`,
   `SameSite=Lax`; 12 saat hareketsizlikte düşer.
 - **Roller:** `Sahip`, `Müdür`. Başka rol yok.
 - **Varsayılan reddet:** global fallback policy = giriş yapmış kullanıcı; anonim erişim yalnız giriş sayfası,
   statik dosyalar ve hata işlenirken gösterilen hata sayfası.
-- **`SahipOnly` politikası:** `Profitability` klasörünün tüm sayfalarına klasör bazında uygulanır;
+- **Anahtarlık:** TOTP anahtarı ve çerezler ASP.NET Core Data Protection ile korunur. Anahtarlık dizini
+  (`KeyRing:Path`) veritabanında ve veritabanı yedeğinde **durmaz**; yalnız uygulama kullanıcısı okuyabilir,
+  ayrı yedeklenir. Geliştirme dışında bu dizin yoksa sunucu açılmaz. Kurtarma kodlarının yalnız özeti saklanır.
+- **Hesap satırı:** parola, sayaç, kilit ve ikinci adım yalnız `AppDbContext.LockUserAsync` ile kilitlenip
+  taze okunan satırda değişir; parola veya ikinci adım değişince güvenlik damgası da yenilenir.
+- **`SahipOnly` politikası:** Güvenlik sayfalarına (`Shared/Pages/Security*`) uygulanır; `Profitability` klasörünün tüm sayfalarına klasör bazında uygulanır;
   kâr/marj/sabit gider verisi döndüren sorgu servisleri de rolü ayrıca denetler (BR-19). Menüden
   gizlemek yetki sayılmaz. Sahip düzeltmesi (BR-20) de `SahipOnly`'dir.
 - **Taşıma:** yalnız HTTPS; HSTS açık.
