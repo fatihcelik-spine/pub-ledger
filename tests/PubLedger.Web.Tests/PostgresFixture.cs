@@ -21,8 +21,8 @@ public sealed class PostgresFixture : IAsyncLifetime
         await _container.StartAsync();
         var template = await CreateDatabaseAsync($"CREATE DATABASE {TemplateDatabase}", TemplateDatabase);
         await using var app = new AppFactory(template);
-        var exitCode = await app.RunCommandAsync("migrate");
-        Assert.Equal(CliCommands.Success, exitCode.ExitCode);
+        var result = await app.RunCommandAsync("migrate");
+        Assert.Equal(CliCommands.Success, result.ExitCode);
     }
 
     public async ValueTask DisposeAsync() => await _container.DisposeAsync();
