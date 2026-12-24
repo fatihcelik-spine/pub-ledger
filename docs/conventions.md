@@ -51,7 +51,7 @@ Bootstrap'ta (2026-12-17) seçildi; tam sürümler walking skeleton'da resmi kay
 ## Known traps
 - `DateTime.Now`/`UtcNow` — Npgsql `timestamptz` yalnız `Kind=Utc` kabul eder, çalışma anında patlar — her zaman `TimeProvider` + `DateTimeOffset` — from bootstrap 2026-12-17
 - Excel sayıları `double` gelir (19,99 → 1998 kuruş) — önce `decimal`'e, sonra `AwayFromZero` ile kuruşa; dönüşüm tek fonksiyonda — from bootstrap 2026-12-17
-- Türkçe büyük/küçük harf (`"i".ToUpper()` kültüre bağlı) — kullanıcının yazdığı adlar (stok kalemi, ürün eşleştirme) yalnız `Core/Shared/Names` ile temizlenir (`Clean`: uç boşlukları atar, aradakileri teke indirir, NFC) ve karşılaştırılır (`Key`: `Clean` + `tr-TR` büyük harf); diğer karşılaştırmalar `StringComparison.Ordinal` — from bootstrap 2026-12-17
+- Türkçe büyük/küçük harf (`"i".ToUpper()` kültüre bağlı) — kullanıcının yazdığı adlar (stok kalemi, ürün eşleştirme) yalnız `Core/Shared/Names` ile temizlenir (`Clean`: uç boşlukları atar, aradakileri teke indirir, NFC; kontrol karakterleri, U+200B, U+FEFF ve U+FFFE de ayırıcıdır) ve karşılaştırılır (`Key`: `Clean` + `tr-TR` büyük harf); diğer karşılaştırmalar `StringComparison.Ordinal` — from bootstrap 2026-12-17
 - `long / long` tam sayıya keser, marj/kaçak yüzdesi sessizce 0 olur — oranlar `decimal` ile — from bootstrap 2026-12-17
 - HTMX POST'ları antiforgery token'ını başlıkta göndermezse 400 döner — token başlığı tek yerde, layout'ta ayarlanır — from bootstrap 2026-12-17
 - EF Core: eşzamanlılık belirteci Postgres'te `xmin`; lazy loading açık kalırsa raporlarda N+1 — lazy loading kapalı, ihtiyaç olan ilişki `Include`/projeksiyonla — from bootstrap 2026-12-17
