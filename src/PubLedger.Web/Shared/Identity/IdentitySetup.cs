@@ -31,6 +31,10 @@ public static class IdentitySetup
                 options.Password.RequireLowercase = false;
                 options.Password.RequireUppercase = false;
                 options.Password.RequireNonAlphanumeric = false;
+
+                // Girişi SignInService yürütür; Identity'nin hazır metotları kullanılırsa da kural aynı kalsın.
+                options.Lockout.MaxFailedAccessAttempts = SignInService.MaxFailedAttempts;
+                options.Lockout.DefaultLockoutTimeSpan = SignInService.LockoutDuration;
             })
             .AddEntityFrameworkStores<AppDbContext>();
         services.AddScoped<SignInService>();

@@ -12,7 +12,7 @@ using PubLedger.Web.Shared.Cli;
 namespace PubLedger.Web.Tests;
 
 /// <summary>Uygulamanın bir örneği: verilen veritabanına bağlı, saati testin elinde.</summary>
-public sealed class AppFactory(string connectionString) : WebApplicationFactory<Program>
+public sealed class AppFactory(string connectionString, Action<IServiceCollection>? configure = null) : WebApplicationFactory<Program>
 {
     public string ConnectionString { get; } = connectionString;
 
@@ -50,6 +50,7 @@ public sealed class AppFactory(string connectionString) : WebApplicationFactory<
         {
             services.AddSingleton<TimeProvider>(Clock);
             services.AddDataProtection().UseEphemeralDataProtectionProvider();
+            configure?.Invoke(services);
         });
     }
 }
