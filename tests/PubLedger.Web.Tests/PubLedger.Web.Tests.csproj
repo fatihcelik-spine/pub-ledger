@@ -13,6 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Architecture\*.cs" LinkBase="Architecture" />
+    <Compile Include="..\TestEnvironment.cs" Link="TestEnvironment.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\PubLedger.Web\PubLedger.Web.csproj" />
