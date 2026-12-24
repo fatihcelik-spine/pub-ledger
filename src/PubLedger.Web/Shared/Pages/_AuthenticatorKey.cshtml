@@ -1,0 +1,6 @@
+@model PubLedger.Web.Shared.Identity.AuthenticatorKey
+<p>Telefonunuzdaki doğrulama uygulamasıyla karekodu okutun ya da anahtarı elle girin.</p>
+<svg class="qr" viewBox="0 0 @Model.QrSize @Model.QrSize" role="img" aria-label="Karekod. Okutamıyorsanız aşağıdaki anahtarı elle girin.">
+    <path d="@Model.QrPath" />
+</svg>
+<p>Anahtar: <code id="authenticator-key">@Model.Text</code></p>

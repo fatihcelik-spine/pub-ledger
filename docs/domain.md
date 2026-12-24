@@ -42,6 +42,8 @@ sistem); birden fazla şube; TL dışında para birimi.
 | SMM (`CostOfGoodsSold`) | Satılan malın maliyeti = reçete maliyeti × satılan adet. | |
 | Sabit gider (`FixedExpense`) | Aylık, kategorili, elle girilen gider (kira, personel toplamı, faturalar). | Bordro detayı yok. |
 | Marj (`Margin`) | Ürün bazlı (KDV hariç birim fiyat − reçete maliyeti). | Yalnız Sahip görür. |
+| Doğrulama kodu (`Totp`) | Sahip'in telefonundaki doğrulama uygulamasının ürettiği 6 haneli, 30 saniyelik kod; girişin ikinci adımı. | SMS veya e-posta kodu değildir. |
+| Kurtarma kodu (`RecoveryCode`) | Telefon yokken doğrulama kodunun yerine geçen tek kullanımlık kod; 10'lu set halinde bir kez gösterilir. | Parolayı sıfırlamaz. |
 | Sahip düzeltmesi (`OwnerCorrection`) | Kapanmış kayda yalnız Sahip'in gerekçeli düzeltmesi; değişiklik izi tutulur. | Kayıt doğrudan düzenlenmez. |
 
 ## Business rules

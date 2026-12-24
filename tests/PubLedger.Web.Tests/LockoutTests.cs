@@ -22,11 +22,11 @@ public class LockoutTests(PostgresFixture postgres)
         await FailAsync(browser, times: 5);
 
         app.Clock.Advance(TimeSpan.FromMinutes(15) - TimeSpan.FromSeconds(1));
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
         Assert.False(await browser.IsLoggedInAsync());
 
         app.Clock.Advance(TimeSpan.FromSeconds(1));
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
         Assert.True(await browser.IsLoggedInAsync());
     }
 
@@ -39,13 +39,13 @@ public class LockoutTests(PostgresFixture postgres)
         app.Clock.Advance(TimeSpan.FromMinutes(15));
 
         await FailAsync(browser, times: 4);
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
 
         Assert.True(await browser.IsLoggedInAsync());
     }
 
     [Theory]
-    [InlineData("idil")]
+    [InlineData("mert")]
     [InlineData("kimse")]
     public async Task Login_WhetherOrNotAccountExists_VerifiesOnePasswordHash(string userName)
     {
@@ -69,7 +69,7 @@ public class LockoutTests(PostgresFixture postgres)
         for (var round = 0; round < 2; round++)
         {
             await FailAsync(browser, times: 4);
-            await browser.LogInAsync("idil", PostgresFixture.Password);
+            await browser.LogInAsync("mert", PostgresFixture.Password);
             Assert.True(await browser.IsLoggedInAsync());
             await browser.LogOutAsync();
         }
@@ -80,7 +80,7 @@ public class LockoutTests(PostgresFixture postgres)
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
         using var browser = app.CreateBrowser();
-        await FailAsync(browser, times: 5);
+        await FailAsync(browser, times: 5, userName: "idil");
 
         await browser.LogInAsync("mert", PostgresFixture.Password);
 
@@ -95,17 +95,17 @@ public class LockoutTests(PostgresFixture postgres)
         var token = await browser.GetTokenAsync("/giris");
 
         await Task.WhenAll(Enumerable.Range(0, 5).Select(_ =>
-            browser.PostFormAsync("/giris", token, ("UserName", "idil"), ("Password", WrongPassword))));
+            browser.PostFormAsync("/giris", token, ("UserName", "mert"), ("Password", WrongPassword))));
 
-        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await browser.LogInAsync("mert", PostgresFixture.Password);
         Assert.False(await browser.IsLoggedInAsync());
     }
 
-    private static async Task FailAsync(HttpClient browser, int times)
+    private static async Task FailAsync(HttpClient browser, int times, string userName = "mert")
     {
         for (var attempt = 0; attempt < times; attempt++)
         {
-            await browser.LogInAsync("idil", WrongPassword);
+            await browser.LogInAsync(userName, WrongPassword);
         }
     }
 
@@ -124,7 +124,7 @@ public class LockoutTests(PostgresFixture postgres)
             app.ConnectionString, services => services.AddSingleton<IPasswordHasher<AppUser>>(hasher));
         using var browser = intercepted.CreateBrowser();
 
-        var response = await browser.LogInAsync("idil", PostgresFixture.Password);
+        var response = await browser.LogInAsync("mert", PostgresFixture.Password);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(1, hasher.Calls);
@@ -147,7 +147,7 @@ public class LockoutTests(PostgresFixture postgres)
         using var connection = new NpgsqlConnection(connectionString);
         connection.Open();
         using var command = new NpgsqlCommand(
-            $"SET lock_timeout = '2s'; UPDATE users SET {change} WHERE normalized_user_name = 'IDIL'", connection);
+            $"SET lock_timeout = '2s'; UPDATE users SET {change} WHERE normalized_user_name = 'MERT'", connection);
         command.Parameters.AddWithValue("until", until);
         command.ExecuteNonQuery();
     }

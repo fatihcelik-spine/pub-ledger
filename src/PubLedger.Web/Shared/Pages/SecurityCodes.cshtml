@@ -1,0 +1,8 @@
+@page "/guvenlik/kodlar"
+@model SecurityCodesModel
+@{
+    ViewData["Title"] = "Yeni kurtarma kodları";
+}
+<h1>Yeni kurtarma kodları</h1>
+<partial name="_RecoveryCodes" model="Model.Codes" />
+<p><a asp-page="Security">Güvenlik sayfasına dön</a></p>

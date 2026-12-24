@@ -1,0 +1,25 @@
+@page "/giris/kurtarma-kodu"
+@model LoginRecoveryModel
+@{
+    ViewData["Title"] = "Kurtarma kodu";
+    var codeInvalid = ViewData.ModelState["Code"]?.Errors.Count > 0;
+}
+<h1>Kurtarma kodu</h1>
+<p>Kurulumda kaydettiğiniz kodlardan birini girin. Her kod bir kez geçer.</p>
+<form method="post" novalidate>
+    @if (Model.Failed)
+    {
+        <p class="alert" role="alert" id="step-error">Kod doğrulanamadı. Art arda 5 hatalı denemede hesap 15 dakika kilitlenir.</p>
+    }
+    <div class="field">
+        <label asp-for="Code">Kurtarma kodu</label>
+        <input asp-for="Code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" required
+               aria-describedby="@(Model.Failed ? "step-error " : "")Code-error" aria-invalid="@(codeInvalid ? "true" : "false")">
+        <span asp-validation-for="Code" id="Code-error" class="error"></span>
+    </div>
+    <button type="submit">Giriş yap</button>
+</form>
+<p><a asp-page="LoginCode">Doğrulama kodu kullan</a></p>
+<form method="post" asp-page="LoginCode" asp-page-handler="Cancel">
+    <button type="submit" class="secondary">Vazgeç</button>
+</form>
