@@ -10,7 +10,7 @@
 1. `.env.example` dosyasını `.env` olarak kopyalayın, `POSTGRES_PASSWORD` değerini yazın.
 2. Veritabanını başlatın: `docker compose up -d --wait`
 3. Bağlantı ayarını repo dışında saklayın (parolayı `.env`'dekiyle aynı yazın):
-   `dotnet user-secrets --project src/PubLedger.Web set "ConnectionStrings:PubLedger" "Host=localhost;Port=5433;Database=publedger;Username=publedger;Password=<parola>"`
+   `dotnet user-secrets --project src/PubLedger.Web set "ConnectionStrings:PubLedger" "Host=localhost;Port=55432;Database=publedger;Username=publedger;Password=<parola>"`
 4. Veritabanını hazırlayın: `dotnet run --project src/PubLedger.Web -- migrate`
 
 ## Hesap açma
