@@ -9,6 +9,24 @@ namespace PubLedger.Web.Shared.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<AppUser, IdentityRole<long>, long>(options)
 {
+    /// <summary>
+    /// Hesap satırını açık transaction boyunca kilitler ve taze okur. İzlenen varlıklar önce bırakılır:
+    /// yoksa EF, oturum doğrulamasının yüklediği eski değerleri döndürür.
+    /// </summary>
+    public Task<AppUser?> LockUserAsync(long id)
+    {
+        ChangeTracker.Clear();
+        return Users.FromSql($"SELECT * FROM users WHERE id = {id} FOR UPDATE").SingleOrDefaultAsync();
+    }
+
+    /// <inheritdoc cref="LockUserAsync(long)"/>
+    public Task<AppUser?> LockUserAsync(string normalizedName)
+    {
+        ChangeTracker.Clear();
+        return Users.FromSql($"SELECT * FROM users WHERE normalized_user_name = {normalizedName} FOR UPDATE")
+            .SingleOrDefaultAsync();
+    }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -18,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         {
             user.ToTable("users");
             user.Property(u => u.DisplayName).HasMaxLength(100);
+            user.Property(u => u.RecoveryCodeHashes).HasDefaultValueSql("'{}'");
             user.HasIndex(u => u.NormalizedUserName).HasDatabaseName("ix_users_normalized_user_name").IsUnique();
             user.HasIndex(u => u.NormalizedEmail).HasDatabaseName("ix_users_normalized_email");
         });

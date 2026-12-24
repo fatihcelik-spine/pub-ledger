@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using PubLedger.Web.Shared.Data;
@@ -10,14 +11,24 @@ public static class IdentitySetup
 {
     public const int MinPasswordLength = 12;
     public const int MaxPasswordLength = 128;
+    public const string KeyRingPathSetting = "KeyRing:Path";
     public const string LoginPath = "/giris";
     public const string ReturnUrlParameter = "donus";
     public static readonly TimeSpan IdleTimeout = TimeSpan.FromHours(12);
     public const string AllowedUserNameCharacters =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-";
 
-    public static IServiceCollection AddPubLedgerIdentity(this IServiceCollection services)
+    public static IServiceCollection AddPubLedgerIdentity(
+        this IServiceCollection services, IConfiguration configuration)
     {
+        // Çerezleri ve doğrulama anahtarını koruyan anahtarlık. Veritabanında durmaz: yedeği ele geçiren
+        // biri ikinci adımı geçemez. Ad sabittir, çalışma dizini değişse de anahtarlık aynı kalır.
+        var protection = services.AddDataProtection().SetApplicationName("pub-ledger");
+        if (configuration[KeyRingPathSetting] is { Length: > 0 } keyRingPath)
+        {
+            protection.PersistKeysToFileSystem(new DirectoryInfo(keyRingPath));
+        }
+
         services.AddSingleton<ILookupNormalizer, UserNameNormalizer>();
         services
             .AddIdentity<AppUser, IdentityRole<long>>(options =>
@@ -33,8 +44,8 @@ public static class IdentitySetup
                 options.Password.RequireNonAlphanumeric = false;
 
                 // Girişi SignInService yürütür; Identity'nin hazır metotları kullanılırsa da kural aynı kalsın.
-                options.Lockout.MaxFailedAccessAttempts = SignInService.MaxFailedAttempts;
-                options.Lockout.DefaultLockoutTimeSpan = SignInService.LockoutDuration;
+                options.Lockout.MaxFailedAccessAttempts = AppUser.MaxFailedAttempts;
+                options.Lockout.DefaultLockoutTimeSpan = AppUser.LockoutDuration;
             })
             .AddEntityFrameworkStores<AppDbContext>();
         services.AddScoped<SignInService>();
@@ -73,5 +84,18 @@ public static class IdentitySetup
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
         return services;
+    }
+
+    /// <summary>
+    /// Kalıcı anahtarlık olmadan her yeniden kurulumda ikinci adım kaybolur; bu yüzden geliştirme dışında
+    /// sunucu açılmaz. Komutlar etkilenmez: ikinci adımı sıfırlamak anahtarlık istemez.
+    /// </summary>
+    public static void RequireKeyRing(this WebApplication app)
+    {
+        if (!app.Environment.IsDevelopment() && !Directory.Exists(app.Configuration[KeyRingPathSetting]))
+        {
+            throw new InvalidOperationException(
+                $"Anahtarlık dizini ayarlanmamış veya yok: {KeyRingPathSetting} (docs/development.md).");
+        }
     }
 }

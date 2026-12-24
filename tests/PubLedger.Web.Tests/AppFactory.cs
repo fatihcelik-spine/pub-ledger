@@ -1,7 +1,6 @@
 using System.Net;
 using AngleSharp.Html.Dom;
 using AngleSharp.Html.Parser;
-using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -12,8 +11,13 @@ using PubLedger.Web.Shared.Cli;
 namespace PubLedger.Web.Tests;
 
 /// <summary>Uygulamanın bir örneği: verilen veritabanına bağlı, saati testin elinde.</summary>
-public sealed class AppFactory(string connectionString, Action<IServiceCollection>? configure = null) : WebApplicationFactory<Program>
+public sealed class AppFactory(
+    string connectionString, Action<IServiceCollection>? configure = null, string? keyRing = null)
+    : WebApplicationFactory<Program>
 {
+    /// <summary>Verilmezse uygulama kendi geçici anahtarlığını açar ve kapanınca siler.</summary>
+    public string KeyRing { get; } = keyRing ?? Directory.CreateTempSubdirectory("pub-ledger-test-").FullName;
+
     public string ConnectionString { get; } = connectionString;
 
     public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 17, 20, 0, 0, TimeSpan.Zero));
@@ -41,15 +45,26 @@ public sealed class AppFactory(string connectionString, Action<IServiceCollectio
         AllowAutoRedirect = false,
     });
 
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        if (keyRing is null && Directory.Exists(KeyRing))
+        {
+            Directory.Delete(KeyRing, recursive: true);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:PubLedger", ConnectionString);
+        builder.UseSetting("KeyRing:Path", KeyRing);
         builder.UseSetting("Logging:LogLevel:Microsoft.Hosting.Lifetime", "Warning");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
-            services.AddDataProtection().UseEphemeralDataProtectionProvider();
             configure?.Invoke(services);
         });
     }

@@ -15,7 +15,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<AppDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("PubLedger"))
     .UseSnakeCaseNamingConvention());
-builder.Services.AddPubLedgerIdentity();
+builder.Services.AddPubLedgerIdentity(builder.Configuration);
 
 // Sayfalar modül klasörlerindedir (docs/architecture.md): <Module>/Pages.
 builder.Services.AddRazorPages(options => options.RootDirectory = "/");
@@ -32,6 +32,8 @@ if (CliCommands.IsCommand(args))
 {
     return await CliCommands.RunAsync(app.Services, args, Console.Out, Console.Error, ConsolePasswordReader.Read);
 }
+
+app.RequireKeyRing();
 
 // Yeni kapsam: ilk denemede hata veren kimlik doğrulama sonucu hata sayfasına taşınmaz.
 app.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandlingPath = "/hata", CreateScopeForErrors = true });

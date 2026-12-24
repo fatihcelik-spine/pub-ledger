@@ -16,9 +16,6 @@ public sealed class SignInService(
     ILookupNormalizer normalizer,
     TimeProvider clock)
 {
-    public const int MaxFailedAttempts = 5;
-    public static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
-
     private static readonly AppUser _nobody = new();
     private static string? _nobodyHash;
 
@@ -47,11 +44,9 @@ public sealed class SignInService(
             != PasswordVerificationResult.Failed;
 
         await using var transaction = await db.Database.BeginTransactionAsync();
-        var user = await db.Users
-            .FromSql($"SELECT * FROM users WHERE normalized_user_name = {normalizedName} FOR UPDATE")
-            .SingleOrDefaultAsync();
+        var user = await db.LockUserAsync(normalizedName);
         var now = clock.GetUtcNow();
-        if (user is null || user.LockoutEnd > now)
+        if (user is null || user.IsLockedAt(now))
         {
             return null;
         }
@@ -60,13 +55,11 @@ public sealed class SignInService(
         isValid = isValid && user.PasswordHash == hash;
         if (isValid)
         {
-            user.AccessFailedCount = 0;
-            user.LockoutEnd = null;
+            user.ClearFailures();
         }
-        else if (++user.AccessFailedCount >= MaxFailedAttempts)
+        else
         {
-            user.AccessFailedCount = 0;
-            user.LockoutEnd = now + LockoutDuration;
+            user.RegisterFailure(now);
         }
 
         await db.SaveChangesAsync();
