@@ -1,6 +1,6 @@
 # Spec 0003 — Stok kalemi listesi
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
 - Self-critique: done
@@ -68,22 +68,22 @@ dışındadır.
   değişiklik izi (BR-20 yalnız kapanmış kayıtlar için ister), silme.
 
 ## Acceptance criteria
-- [ ] AC-1 — Sahip ve Müdür ana sayfadaki "Stok kalemleri" bağlantısıyla listeyi açar; ml, g ve adet birimli kalemler ekler. Her kalem listede adı ve birimiyle görünür, "Stok kalemi eklendi." mesajı çıkar.
-- [ ] AC-2 — Aktif kalemler Türkçe alfabe sırasındadır (Cin, Çilek, Işıl, İncir, Şeker, Tonik). Hiç kalem yokken ve yalnız pasif kalem varken ilgili boş durum metni görünür; pasif kalem yokken "Pasif kalemler" bölümü görünmez.
-- [ ] AC-3 — Boş veya yalnız boşluktan oluşan ad ile seçilmemiş birim kendi altında "Bu alan zorunludur." gösterir. 100 karakterlik ad kabul edilir, 101 karakterlik reddedilir. Listede olmayan bir birim gönderilirse reddedilir. Her hatada yazılanlar formda kalır, hiçbir şey kaydedilmez.
-- [ ] AC-4 — "  Beyaz   Rom " "Beyaz Rom" olarak kaydedilir. "Limon" varken "LİMON" ve " limon " eklenemez, başka bir kalemin adı da bunlara çevrilemez; "Ilık" ile "İlik" birlikte bulunabilir. Çakışılan kalem pasifse mesaj bunu söyler. Aynı ad aynı anda iki kez gönderilirse yalnız biri kaydedilir, diğeri genel hata sayfası yerine aynı ad mesajını görür.
-- [ ] AC-5 — İki rol de kalemin adını ve temel birimini değiştirir; liste yeni değerleri ve "Stok kalemi güncellendi." mesajını gösterir. Kalem kendi adıyla veya adının yalnız harf büyüklüğü değiştirilerek kaydedilebilir. "Vazgeç" hiçbir şeyi değiştirmez.
-- [ ] AC-6 — İki rol de kalemi pasife alır ve yeniden aktife alır; kalem ilgili bölüme geçer, adı ve birimi değişmez, ilgili mesaj görünür. Zaten pasif kalemi pasife (aktif kalemi aktife) alma isteği hata vermez, durumu değiştirmez. Pasif kalem düzenlendiğinde pasif kalır.
-- [ ] AC-7 — Giriş yapmamış kullanıcı liste, ekleme ve düzenleme adreslerinde içerik görmez, giriş sayfasına yönlenir. Koruma belirteci taşımayan ekleme, düzenleme, pasife ve aktife alma istekleri reddedilir ve hiçbir şeyi değiştirmez. Var olmayan kalemin adresi "bulunamadı" yanıtı verir. Uygulamada silme işlemi yoktur.
-- [ ] AC-8 — Ad, özel karakterler içerse de (ör. `<b>Rom</b> & "Kola"`) listede ve formda yazıldığı gibi görünür, sayfanın yapısını bozmaz.
-- [ ] AC-9 — Liste (dolu, boş, 100 karakterlik adla) ve form (boş, hatalı) 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri, satır düğmelerinin kalem adını içeren erişilebilir adları vardır; akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir.
+- [x] AC-1 — Sahip ve Müdür ana sayfadaki "Stok kalemleri" bağlantısıyla listeyi açar; ml, g ve adet birimli kalemler ekler. Her kalem listede adı ve birimiyle görünür, "Stok kalemi eklendi." mesajı çıkar.
+- [x] AC-2 — Aktif kalemler Türkçe alfabe sırasındadır (Cin, Çilek, Işıl, İncir, Şeker, Tonik). Hiç kalem yokken ve yalnız pasif kalem varken ilgili boş durum metni görünür; pasif kalem yokken "Pasif kalemler" bölümü görünmez.
+- [x] AC-3 — Boş veya yalnız boşluktan oluşan ad ile seçilmemiş birim kendi altında "Bu alan zorunludur." gösterir. 100 karakterlik ad kabul edilir, 101 karakterlik reddedilir. Listede olmayan bir birim gönderilirse reddedilir. Her hatada yazılanlar formda kalır, hiçbir şey kaydedilmez.
+- [x] AC-4 — "  Beyaz   Rom " "Beyaz Rom" olarak kaydedilir. "Limon" varken "LİMON" ve " limon " eklenemez, başka bir kalemin adı da bunlara çevrilemez; "Ilık" ile "İlik" birlikte bulunabilir. Çakışılan kalem pasifse mesaj bunu söyler. Aynı ad aynı anda iki kez gönderilirse yalnız biri kaydedilir, diğeri genel hata sayfası yerine aynı ad mesajını görür.
+- [x] AC-5 — İki rol de kalemin adını ve temel birimini değiştirir; liste yeni değerleri ve "Stok kalemi güncellendi." mesajını gösterir. Kalem kendi adıyla veya adının yalnız harf büyüklüğü değiştirilerek kaydedilebilir. "Vazgeç" hiçbir şeyi değiştirmez.
+- [x] AC-6 — İki rol de kalemi pasife alır ve yeniden aktife alır; kalem ilgili bölüme geçer, adı ve birimi değişmez, ilgili mesaj görünür. Zaten pasif kalemi pasife (aktif kalemi aktife) alma isteği hata vermez, durumu değiştirmez. Pasif kalem düzenlendiğinde pasif kalır.
+- [x] AC-7 — Giriş yapmamış kullanıcı liste, ekleme ve düzenleme adreslerinde içerik görmez, giriş sayfasına yönlenir. Koruma belirteci taşımayan ekleme, düzenleme, pasife ve aktife alma istekleri reddedilir ve hiçbir şeyi değiştirmez. Var olmayan kalemin adresi "bulunamadı" yanıtı verir. Uygulamada silme işlemi yoktur.
+- [x] AC-8 — Ad, özel karakterler içerse de (ör. `<b>Rom</b> & "Kola"`) listede ve formda yazıldığı gibi görünür, sayfanın yapısını bozmaz.
+- [x] AC-9 — Liste (dolu, boş, 100 karakterlik adla) ve form (boş, hatalı) 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri, satır düğmelerinin kalem adını içeren erişilebilir adları vardır; akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
