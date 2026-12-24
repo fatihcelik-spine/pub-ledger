@@ -1,0 +1,52 @@
+@page "/stok-kalemleri"
+@using PubLedger.Core.Inventory
+@model StockItemsModel
+@{
+    ViewData["Title"] = "Stok kalemleri";
+}
+<h1>Stok kalemleri</h1>
+@if (Model.StockItemMessage is { } message)
+{
+    <p class="notice" role="status" id="stock-item-message">@message</p>
+}
+<p><a class="button" asp-page="StockItemForm">Yeni kalem</a></p>
+@if (Model.Active.Count > 0)
+{
+    <ul class="items" id="active-items">
+        @foreach (var item in Model.Active)
+        {
+            <li>
+                <p class="item"><span class="item-name">@item.Name</span> <span class="item-unit">@item.BaseUnit.Symbol()</span></p>
+                <div class="item-actions">
+                    <a asp-page="StockItemForm" asp-route-id="@item.Id" aria-label="Düzenle: @item.Name">Düzenle</a>
+                    <form method="post" asp-page-handler="Deactivate" asp-route-id="@item.Id">
+                        <button type="submit" class="secondary" aria-label="Pasife al: @item.Name">Pasife al</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p id="no-items">@(Model.Passive.Count > 0 ? "Aktif stok kalemi yok." : "Henüz stok kalemi yok.")</p>
+}
+@if (Model.Passive.Count > 0)
+{
+    <h2>Pasif kalemler</h2>
+    <ul class="items" id="passive-items">
+        @foreach (var item in Model.Passive)
+        {
+            <li>
+                <p class="item"><span class="item-name">@item.Name</span> <span class="item-unit">@item.BaseUnit.Symbol()</span></p>
+                <div class="item-actions">
+                    <a asp-page="StockItemForm" asp-route-id="@item.Id" aria-label="Düzenle: @item.Name">Düzenle</a>
+                    <form method="post" asp-page-handler="Activate" asp-route-id="@item.Id">
+                        <button type="submit" class="secondary" aria-label="Aktife al: @item.Name">Aktife al</button>
+                    </form>
+                </div>
+            </li>
+        }
+    </ul>
+}
+<p><a asp-page="/Shared/Pages/Index">Ana sayfa</a></p>
