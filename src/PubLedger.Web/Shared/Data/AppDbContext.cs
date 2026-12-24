@@ -36,6 +36,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     {
         base.OnModelCreating(builder);
 
+        // Her modül varlıklarının eşlemesini kendi klasöründe tutar (docs/architecture.md).
+        builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
         // Identity tablo adlarını açıkça verdiği için snake_case kuralı onlara uygulanmaz.
         builder.Entity<AppUser>(user =>
         {

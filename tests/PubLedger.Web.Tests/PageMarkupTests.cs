@@ -95,6 +95,33 @@ public class PageMarkupTests(PostgresFixture postgres)
         await AssertMissingAsync(browser, "/guvenlik/telefon", "Code");
     }
 
+    [Fact]
+    public async Task StockItemPages_Always_AreLabelledAndReportMissingFields()
+    {
+        const string form = "/stok-kalemleri/kalem";
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsync("mert", PostgresFixture.Password);
+
+        var page = await browser.GetPageAsync(form);
+        AssertField(page, "Name", "Ad", "text", "off");
+        Assert.Equal("Temel birim", page.QuerySelector("label[for=Unit]")?.TextContent);
+        var unit = (IHtmlSelectElement)page.QuerySelector("#Unit")!;
+        Assert.Equal(["Seçin", "ml", "g", "adet"], unit.Options.Select(option => option.Text));
+        Assert.Equal("", unit.Value);
+        Assert.NotNull(page.GetElementById(unit.GetAttribute("aria-describedby")!));
+        Assert.Equal("Kaydet", page.QuerySelector("button[type=submit]")?.TextContent);
+        Assert.Equal("Vazgeç", page.QuerySelector("a[href='/stok-kalemleri']")?.TextContent);
+        AssertKeyboardOrder(page);
+        await AssertMissingAsync(browser, form, "Name", "Unit");
+
+        await browser.SubmitAsync(form, ("Name", "Votka"), ("Unit", "ml"));
+        var list = await browser.GetPageAsync("/stok-kalemleri");
+        Assert.Equal("Düzenle: Votka", list.QuerySelector("#active-items a")?.GetAttribute("aria-label"));
+        Assert.Equal("Pasife al: Votka", list.QuerySelector("#active-items button")?.GetAttribute("aria-label"));
+        AssertKeyboardOrder(list);
+    }
+
     private static void AssertCodeField(IHtmlDocument page, string label, string autocomplete, string button)
     {
         AssertField(page, "Code", label, "text", autocomplete);

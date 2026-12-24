@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using PubLedger.Web.Inventory;
 using PubLedger.Web.Shared.Cli;
 using PubLedger.Web.Shared.Data;
 using PubLedger.Web.Shared.Identity;
@@ -16,6 +17,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options
     .UseNpgsql(builder.Configuration.GetConnectionString("PubLedger"))
     .UseSnakeCaseNamingConvention());
 builder.Services.AddPubLedgerIdentity(builder.Configuration);
+builder.Services.AddScoped<StockItemService>();
 
 // Sayfalar modül klasörlerindedir (docs/architecture.md): <Module>/Pages.
 builder.Services.AddRazorPages(options => options.RootDirectory = "/");

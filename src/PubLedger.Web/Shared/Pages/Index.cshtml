@@ -10,6 +10,7 @@
     <p class="notice" role="status" id="recovery-notice">Kurtarma koduyla giriş yaptınız. Kalan kod: @remaining.</p>
 }
 <p class="identity"><strong id="display-name">@Model.DisplayName</strong> <span id="role">@Model.Role</span></p>
+<p><a asp-page="/Inventory/Pages/StockItems">Stok kalemleri</a></p>
 @if (Model.Role == Roles.Owner)
 {
     <p><a asp-page="Security">Güvenlik</a></p>

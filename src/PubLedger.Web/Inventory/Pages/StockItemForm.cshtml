@@ -1,0 +1,29 @@
+@page "/stok-kalemleri/kalem/{id:long?}"
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using PubLedger.Core.Inventory
+@model StockItemFormModel
+@{
+    var title = RouteData.Values["id"] is null ? "Yeni stok kalemi" : "Stok kalemini düzenle";
+    ViewData["Title"] = title;
+    var nameInvalid = ViewData.ModelState["Name"]?.Errors.Count > 0;
+    var unitInvalid = ViewData.ModelState["Unit"]?.Errors.Count > 0;
+}
+<h1>@title</h1>
+<form method="post" novalidate>
+    <div class="field">
+        <label asp-for="Name">Ad</label>
+        <input asp-for="Name" type="text" autocomplete="off" required
+               aria-describedby="Name-error" aria-invalid="@(nameInvalid ? "true" : "false")">
+        <span asp-validation-for="Name" id="Name-error" class="error"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Unit">Temel birim</label>
+        <select asp-for="Unit" asp-items="@(BaseUnits.Symbols.Select(symbol => new SelectListItem(symbol, symbol)))" required
+                aria-describedby="Unit-error" aria-invalid="@(unitInvalid ? "true" : "false")">
+            <option value="">Seçin</option>
+        </select>
+        <span asp-validation-for="Unit" id="Unit-error" class="error"></span>
+    </div>
+    <button type="submit">Kaydet</button>
+</form>
+<p><a asp-page="StockItems">Vazgeç</a></p>
