@@ -17,3 +17,7 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 
 - **B-1** — Barındırma ve yedekleme kararı verilmedi (uygulama sunucusu, yönetilen PostgreSQL, günlük yedek, bölge) — Source: bootstrap 2026-12-17 — Severity: Medium
   — Recommendation: Faz 1'in ilk ship'inden önce karar verilsin; günlük yedekli yönetilen PostgreSQL + AB/TR bölgesinde küçük bir container sunucusu; HTTPS ve HSTS `docs/security.md`'ye göre — Deferred by: fatihcelik-spine, 2026-12-17, walking skeleton ve ilk özellikler canlı ortam gerektirmiyor
+- **B-2** — 400 (eskimiş koruma belirteci) ve 404 yanıtları kullanıcıya boş sayfa gösteriyor — Source: spec 0001, review round 1 (src/PubLedger.Web/Program.cs:37) — Severity: Low
+  — Recommendation: kısa Türkçe bir durum sayfası (`UseStatusCodePagesWithReExecute`); metni önce spec'te tanımlansın — Deferred by: fatihcelik-spine, 2026-12-24, yeni bir arayüz durumu, 0001'de metni yok
+- **B-3** — Başka modülün `.cshtml` görünümü kendi `@namespace`'ini yazmazsa mimari kuralı 2'den kaçabilir — Source: spec 0001, review round 1 (tests/Architecture/ArchitectureRules.cs:64) — Severity: Info
+  — Recommendation: ikinci modülün ilk sayfasını getiren spec'te görünümlerin modül ad alanında olduğunu doğrulayan test eklensin — Deferred by: fatihcelik-spine, 2026-12-24, bugün başka modül yok
