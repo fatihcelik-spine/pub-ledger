@@ -76,8 +76,11 @@ public sealed class SignInService(
             .SingleOrDefaultAsync(user => user.NormalizedUserName == normalizedName);
         _nobodyHash ??= hasher.HashPassword(_nobody, Guid.NewGuid().ToString());
         var hash = candidate?.PasswordHash ?? _nobodyHash;
-        var isValid = hasher.VerifyHashedPassword(candidate ?? _nobody, hash, password)
-            != PasswordVerificationResult.Failed;
+        var verification = hasher.VerifyHashedPassword(candidate ?? _nobody, hash, password);
+        var isValid = verification != PasswordVerificationResult.Failed;
+        var renewedHash = verification == PasswordVerificationResult.SuccessRehashNeeded
+            ? hasher.HashPassword(_nobody, password)
+            : null;
 
         await using var transaction = await db.Database.BeginTransactionAsync();
         var user = await db.LockUserAsync(normalizedName);
@@ -99,6 +102,12 @@ public sealed class SignInService(
             // Sahip'in sayacı ancak ikinci adım da bitince sıfırlanır: yoksa parolayı bilen biri,
             // parolayı yeniden girerek sınırsız kod deneyebilir.
             user.ClearFailures();
+        }
+
+        if (isValid && renewedHash is not null)
+        {
+            // Parola aynı, yalnız saklama ayarı yeni: damga değişmez, açık oturumlar düşmez.
+            user.PasswordHash = renewedHash;
         }
 
         await db.SaveChangesAsync();
