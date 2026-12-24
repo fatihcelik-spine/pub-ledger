@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton: rollerle giriş
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -58,29 +58,29 @@ Satış, kasa, stok, borç ve kâr ekranları ile canlıya alma bilinçli olarak
   yedekleme (B-1).
 
 ## Acceptance criteria
-- [ ] AC-1 — Komutla açılan bir `Sahip` ve bir `Müdür` hesabı doğru parolayla giriş yapar; ana sayfada her biri kendi görünen adını ve rolünü görür. Kullanıcı adının farklı büyük/küçük harfle yazılması girişi engellemez.
-- [ ] AC-2 — Hesap açma komutu şu durumların her birinde anlaşılır bir hata verir, başarısız çıkış koduyla biter ve hesap oluşturmaz: kullanıcı adı zaten var (harf farkı gözetmeden), rol `Sahip`/`Müdür` dışında, parola 11 veya 129 karakter, iki parola girişi farklı. 12 ve 128 karakterlik parolalar kabul edilir; parola komut çıktısında görünmez.
-- [ ] AC-3 — Yanlış parola, var olmayan kullanıcı adı ve kilitli hesap aynı mesajı gösterir; kullanıcı adı alanda kalır, parola alanı boşalır. Boş bırakılan alan kendi altında "Bu alan zorunludur." gösterir.
-- [ ] AC-4 — 5. art arda hatalı denemeden sonra doğru parola 15 dakika dolmadan reddedilir, dolduktan sonra kabul edilir. 4 hatalı denemenin ardından doğru parola kabul edilir ve sayaç sıfırlanır.
-- [ ] AC-5 — Giriş yapmamış kullanıcı, giriş sayfası dışındaki bir adreste içerik görmez, giriş sayfasına yönlenir ve girişten sonra istediği sayfaya döner. Uygulama dışına işaret eden dönüş adresi kullanılmaz, ana sayfa açılır. Kayıt sayfası yoktur.
-- [ ] AC-6 — "Çıkış"tan sonra veya 12 saat hareketsizlikten sonra ana sayfa yeniden giriş ister; 12 saat dolmadan yapılan istek oturumu uzatır. Oturum çerezi `Secure`, `HttpOnly` ve `SameSite=Lax`'tır. Koruma belirteci taşımayan giriş ve çıkış istekleri reddedilir.
-- [ ] AC-7 — Boş bir veritabanı tek belgelenmiş adımla kullanıma hazır olur; açılan hesap, uygulama yeniden başlatıldıktan sonra da giriş yapabilir.
-- [ ] AC-8 — Veritabanına ulaşılamadığında kullanıcı genel hata mesajını görür; yanıtta hata ayrıntısı, sorgu, bağlantı bilgisi veya iç tip adı yer almaz.
-- [ ] AC-9 — Giriş ve ana sayfa 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri vardır, akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir.
-- [ ] AC-10 — `./scripts/check` tam profilde yeşildir ve sıfırdan fazla birim, mimari ve entegrasyon testi koşar; hızlı ve tam profil birlikte bütün testleri kapsar. Derleme hatası, biçim bozukluğu, düşen test veya `docs/architecture.md`'deki 1–3 numaralı yasak bağımlılıklardan birinin ihlali komutu kırmızıya düşürür.
+- [x] AC-1 — Komutla açılan bir `Sahip` ve bir `Müdür` hesabı doğru parolayla giriş yapar; ana sayfada her biri kendi görünen adını ve rolünü görür. Kullanıcı adının farklı büyük/küçük harfle yazılması girişi engellemez.
+- [x] AC-2 — Hesap açma komutu şu durumların her birinde anlaşılır bir hata verir, başarısız çıkış koduyla biter ve hesap oluşturmaz: kullanıcı adı zaten var (harf farkı gözetmeden), rol `Sahip`/`Müdür` dışında, parola 11 veya 129 karakter, iki parola girişi farklı. 12 ve 128 karakterlik parolalar kabul edilir; parola komut çıktısında görünmez.
+- [x] AC-3 — Yanlış parola, var olmayan kullanıcı adı ve kilitli hesap aynı mesajı gösterir; kullanıcı adı alanda kalır, parola alanı boşalır. Boş bırakılan alan kendi altında "Bu alan zorunludur." gösterir.
+- [x] AC-4 — 5. art arda hatalı denemeden sonra doğru parola 15 dakika dolmadan reddedilir, dolduktan sonra kabul edilir. 4 hatalı denemenin ardından doğru parola kabul edilir ve sayaç sıfırlanır.
+- [x] AC-5 — Giriş yapmamış kullanıcı, giriş sayfası dışındaki bir adreste içerik görmez, giriş sayfasına yönlenir ve girişten sonra istediği sayfaya döner. Uygulama dışına işaret eden dönüş adresi kullanılmaz, ana sayfa açılır. Kayıt sayfası yoktur.
+- [x] AC-6 — "Çıkış"tan sonra veya 12 saat hareketsizlikten sonra ana sayfa yeniden giriş ister; 12 saat dolmadan yapılan istek oturumu uzatır. Oturum çerezi `Secure`, `HttpOnly` ve `SameSite=Lax`'tır. Koruma belirteci taşımayan giriş ve çıkış istekleri reddedilir.
+- [x] AC-7 — Boş bir veritabanı tek belgelenmiş adımla kullanıma hazır olur; açılan hesap, uygulama yeniden başlatıldıktan sonra da giriş yapabilir.
+- [x] AC-8 — Veritabanına ulaşılamadığında kullanıcı genel hata mesajını görür; yanıtta hata ayrıntısı, sorgu, bağlantı bilgisi veya iç tip adı yer almaz.
+- [x] AC-9 — Giriş ve ana sayfa 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri vardır, akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir.
+- [x] AC-10 — `./scripts/check` tam profilde yeşildir ve sıfırdan fazla birim, mimari ve entegrasyon testi koşar; hızlı ve tam profil birlikte bütün testleri kapsar. Derleme hatası, biçim bozukluğu, düşen test veya `docs/architecture.md`'deki 1–3 numaralı yasak bağımlılıklardan birinin ihlali komutu kırmızıya düşürür.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 |
+| Fix rounds | 3 |
+| Review findings: real / noise / deferred | 16 / 3 / 5 (inceleme + doğrulama) |
+| Regressions introduced | 1 (L-8, M-1 düzeltmesinden; fix-2'de giderildi) |
+| Bugs escaped to production | 0 (canlı ortam yok) |
