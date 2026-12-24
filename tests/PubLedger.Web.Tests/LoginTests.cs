@@ -82,6 +82,10 @@ public class LoginTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var page = await response.ReadPageAsync();
         Assert.Equal(FailureMessage, page.QuerySelector("#login-error")?.TextContent);
+        Assert.All(
+            ["#UserName", "#Password"],
+            field => Assert.Contains(
+                "login-error", page.QuerySelector(field)!.GetAttribute("aria-describedby")!.Split(' ')));
         Assert.Equal(userName, ((IHtmlInputElement)page.QuerySelector("#UserName")!).Value);
         Assert.Equal("", ((IHtmlInputElement)page.QuerySelector("#Password")!).Value);
     }
