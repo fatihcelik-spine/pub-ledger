@@ -1,0 +1,51 @@
+using System.Net;
+using Xunit;
+
+namespace PubLedger.Web.Tests;
+
+[Collection(PostgresGroup.Name)]
+[Trait("Category", "Integration")]
+public class ErrorPageTests(PostgresFixture postgres)
+{
+    private const string Unreachable = "Host=127.0.0.1;Port=1;Database=gizli_db;Username=gizli_kullanici;Password=gizli_parola;Timeout=2";
+
+    private static readonly string[] _leaks =
+        ["gizli_", "127.0.0.1", "Npgsql", "Exception", "SELECT", "PubLedger.", "test_", "   at "];
+
+    [Fact]
+    public async Task Login_WhenDatabaseIsUnreachable_ShowsTheGenericErrorOnly()
+    {
+        await using var app = new AppFactory(Unreachable);
+        using var browser = app.CreateBrowser();
+
+        var response = await browser.LogInAsync("idil", PostgresFixture.Password);
+
+        await AssertGenericErrorAsync(response);
+    }
+
+    /// <param name="minutesLater">31: Identity'nin 30 dakikalık oturum doğrulaması da veritabanına gider.</param>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(31)]
+    public async Task Home_WhenDatabaseIsLostDuringSession_ShowsTheGenericErrorOnly(int minutesLater)
+    {
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await postgres.DropDatabaseAsync(app.ConnectionString);
+        app.Clock.Advance(TimeSpan.FromMinutes(minutesLater));
+
+        var response = await browser.GetAsync(new Uri("/", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        await AssertGenericErrorAsync(response);
+    }
+
+    private static async Task AssertGenericErrorAsync(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        var page = await response.ReadPageAsync();
+        Assert.Equal("Bir sorun oluştu. Lütfen tekrar deneyin.", page.QuerySelector("[role=alert]")?.TextContent);
+        Assert.All(_leaks, leak => Assert.DoesNotContain(leak, html, StringComparison.Ordinal));
+    }
+}
