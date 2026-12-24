@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.AspNetCore.StaticAssets;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -43,12 +44,17 @@ public class AccessTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task AnonymousPages_Always_AreExactlyLoginAndError()
+    public async Task AnonymousEndpoints_Always_AreExactlyLoginErrorAndStaticFiles()
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
 
-        var anonymousPages = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
+        var anonymous = app.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .ToList();
+        Assert.All(
+            anonymous.Where(endpoint => endpoint.Metadata.GetMetadata<PageActionDescriptor>() is null),
+            endpoint => Assert.NotNull(endpoint.Metadata.GetMetadata<StaticAssetDescriptor>()));
+        var anonymousPages = anonymous
             .Select(endpoint => endpoint.Metadata.GetMetadata<PageActionDescriptor>()?.ViewEnginePath)
             .OfType<string>()
             .Distinct()
