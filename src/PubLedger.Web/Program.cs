@@ -45,7 +45,8 @@ app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapStaticAssets().AllowAnonymous();
+// ShortCircuit: stil dosyası kimlik doğrulamaya (dolayısıyla veritabanına) uğramaz; hata sayfası da stilli kalır.
+app.MapStaticAssets().AllowAnonymous().ShortCircuit();
 app.MapRazorPages();
 
 await app.RunAsync();

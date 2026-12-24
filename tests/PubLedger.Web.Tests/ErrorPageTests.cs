@@ -40,6 +40,20 @@ public class ErrorPageTests(PostgresFixture postgres)
         await AssertGenericErrorAsync(response);
     }
 
+    [Fact]
+    public async Task Stylesheet_WhenDatabaseIsLostDuringSession_IsStillServed()
+    {
+        await using var app = await postgres.CreateAppWithAccountsAsync();
+        using var browser = app.CreateBrowser();
+        await browser.LogInAsync("idil", PostgresFixture.Password);
+        await postgres.DropDatabaseAsync(app.ConnectionString);
+        app.Clock.Advance(TimeSpan.FromMinutes(1));
+
+        var response = await browser.GetAsync(new Uri("/css/site.css", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     private static async Task AssertGenericErrorAsync(HttpResponseMessage response)
     {
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
