@@ -1,6 +1,6 @@
 # Spec 0002 — İki adımlı doğrulama ve parola sıfırlama
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
@@ -92,26 +92,26 @@ yapılmaz.
   güvenlik olaylarının kaydı ve bildirimi.
 
 ## Acceptance criteria
-- [ ] AC-1 — İkinci adımı kurulu olmayan Sahip doğru paroladan sonra kurulum ekranını görür; geçerli kod ve "Kodları kaydettim" onayından sonra istediği sayfa açılır. Hatalı kod kurulumu bitirmez. Onaydan önce bırakılan kurulumdan sonraki giriş, farklı bir anahtarla yeniden kurulum ister ve eski anahtarın kodu geçmez.
-- [ ] AC-2 — İkinci adımı kurulu Sahip'e doğru paroladan sonra kod sorulur; doğru kodla istediği sayfa açılır (uygulama dışına işaret eden dönüş adresinde ana sayfa), adını ve rolünü görür. Müdür yalnız parolayla girer ve kod ekranı görmez.
-- [ ] AC-3 — Yalnız parolasını girmiş Sahip, ana sayfa ve güvenlik sayfası dahil hiçbir korumalı adreste içerik görmez. Paroladan 10 dakika sonra gönderilen doğru kod reddedilir ve giriş sayfası süre dolduğunu söyler; 10 dakika dolmadan kabul edilir.
-- [ ] AC-4 — Şimdiki, bir önceki ve bir sonraki 30 saniyelik kod kabul edilir; iki önceki ve iki sonraki reddedilir. Kabul edilmiş kod ve ondan eski kodlar ikinci kez geçmez; aynı kod aynı anda iki kez gönderilirse yalnız biri giriş yapar.
-- [ ] AC-5 — Kurulumda birbirinden farklı 10 kurtarma kodu bir kez gösterilir. Her kod bir kez girişi tamamlar, ikinci kullanımda ve aynı anda iki kez gönderildiğinde ikincisi reddedilir; harf büyüklüğü, boşluk ve tire farkı girişi engellemez. Girişten sonra kalan kod sayısı görünür; hiç kod kalmadığında 6 haneli kodla giriş çalışmaya devam eder.
-- [ ] AC-6 — Hatalı parola, 6 haneli kod ve kurtarma kodu hangi sırayla girilirse girilsin 5. art arda hatada hesap kilitlenir; 15 dakika dolmadan doğru parola ve doğru kod reddedilir, dolunca kabul edilir. Araya giren doğru parola Sahip'in sayacını sıfırlamaz; tamamlanan giriş sıfırlar. Hatalı kod ile kilitli hesap kod ekranında aynı mesajı gösterir. Aynı anda gönderilen denemeler 5 sınırını aşamaz.
-- [ ] AC-7 — Güvenlik sayfasında yeni telefon tanıtma ve kod yenileme, doğru parola ile doğru kod birlikte verilmeden başlamaz; hatalı deneme R-6'daki sayaca yazılır. Onaydan sonra eski telefonun kodları (yeni telefonda) ve eski kurtarma kodları reddedilir, yenileri kabul edilir, işlemi yapan oturum açık kalır, diğer oturumlar düşer. Onaylanmadan bırakılan işlemde eskiler geçerli kalır.
-- [ ] AC-8 — Müdür güvenlik sayfasında ve işlemlerinde "Bu sayfaya erişiminiz yok." görür, hiçbir değişiklik yapamaz; ana sayfasında "Güvenlik" bağlantısı yoktur. Koruma belirteci taşımayan kod, kurulum ve güvenlik istekleri reddedilir.
-- [ ] AC-9 — Parola sıfırlama komutu Sahip ve Müdür hesabında yeni parolayı geçerli kılar: eski parola reddedilir, açık oturumlar düşer, kilitli hesap hemen giriş yapabilir, Sahip'in telefonu ve kurtarma kodları çalışmaya devam eder. Bilinmeyen kullanıcı adı, 11 veya 129 karakterlik parola ya da farklı iki giriş anlaşılır hata ve başarısız çıkış kodu verir, hiçbir şeyi değiştirmez. Parola çıktıda görünmez.
-- [ ] AC-10 — İkinci adımı sıfırlama komutundan sonra Sahip'in açık oturumları düşer, eski telefon ve kurtarma kodları geçmez, doğru parola yeni kurulum ister; parola ve kilit değişmez. Bilinmeyen kullanıcı adı, Müdür hesabı veya ikinci adımı kurulu olmayan Sahip anlaşılır hata ve başarısız çıkış kodu verir, hiçbir şeyi değiştirmez.
-- [ ] AC-11 — Veritabanında kayıtlı değerlerin hiçbiri doğrulama anahtarını veya kurtarma kodlarını okunur biçimde içermez. Uygulama yeniden başlatıldıktan sonra kurulu telefon ve kurtarma kodları çalışmaya devam eder.
-- [ ] AC-12 — Eski ayarla saklanan bir parola doğru parolayla girişte yeni ayara geçer; sonraki giriş aynı parolayla çalışır ve hesabın diğer açık oturumları düşmez. Hatalı parola saklanan değeri değiştirmez.
-- [ ] AC-13 — Kurulum, kurtarma kodları, kod, kurtarma kodu, güvenlik ve erişim yok ekranları 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri vardır, akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir. Boş alan kendi altında "Bu alan zorunludur." gösterir.
+- [x] AC-1 — İkinci adımı kurulu olmayan Sahip doğru paroladan sonra kurulum ekranını görür; geçerli kod ve "Kodları kaydettim" onayından sonra istediği sayfa açılır. Hatalı kod kurulumu bitirmez. Onaydan önce bırakılan kurulumdan sonraki giriş, farklı bir anahtarla yeniden kurulum ister ve eski anahtarın kodu geçmez.
+- [x] AC-2 — İkinci adımı kurulu Sahip'e doğru paroladan sonra kod sorulur; doğru kodla istediği sayfa açılır (uygulama dışına işaret eden dönüş adresinde ana sayfa), adını ve rolünü görür. Müdür yalnız parolayla girer ve kod ekranı görmez.
+- [x] AC-3 — Yalnız parolasını girmiş Sahip, ana sayfa ve güvenlik sayfası dahil hiçbir korumalı adreste içerik görmez. Paroladan 10 dakika sonra gönderilen doğru kod reddedilir ve giriş sayfası süre dolduğunu söyler; 10 dakika dolmadan kabul edilir.
+- [x] AC-4 — Şimdiki, bir önceki ve bir sonraki 30 saniyelik kod kabul edilir; iki önceki ve iki sonraki reddedilir. Kabul edilmiş kod ve ondan eski kodlar ikinci kez geçmez; aynı kod aynı anda iki kez gönderilirse yalnız biri giriş yapar.
+- [x] AC-5 — Kurulumda birbirinden farklı 10 kurtarma kodu bir kez gösterilir. Her kod bir kez girişi tamamlar, ikinci kullanımda ve aynı anda iki kez gönderildiğinde ikincisi reddedilir; harf büyüklüğü, boşluk ve tire farkı girişi engellemez. Girişten sonra kalan kod sayısı görünür; hiç kod kalmadığında 6 haneli kodla giriş çalışmaya devam eder.
+- [x] AC-6 — Hatalı parola, 6 haneli kod ve kurtarma kodu hangi sırayla girilirse girilsin 5. art arda hatada hesap kilitlenir; 15 dakika dolmadan doğru parola ve doğru kod reddedilir, dolunca kabul edilir. Araya giren doğru parola Sahip'in sayacını sıfırlamaz; tamamlanan giriş sıfırlar. Hatalı kod ile kilitli hesap kod ekranında aynı mesajı gösterir. Aynı anda gönderilen denemeler 5 sınırını aşamaz.
+- [x] AC-7 — Güvenlik sayfasında yeni telefon tanıtma ve kod yenileme, doğru parola ile doğru kod birlikte verilmeden başlamaz; hatalı deneme R-6'daki sayaca yazılır. Onaydan sonra eski telefonun kodları (yeni telefonda) ve eski kurtarma kodları reddedilir, yenileri kabul edilir, işlemi yapan oturum açık kalır, diğer oturumlar düşer. Onaylanmadan bırakılan işlemde eskiler geçerli kalır.
+- [x] AC-8 — Müdür güvenlik sayfasında ve işlemlerinde "Bu sayfaya erişiminiz yok." görür, hiçbir değişiklik yapamaz; ana sayfasında "Güvenlik" bağlantısı yoktur. Koruma belirteci taşımayan kod, kurulum ve güvenlik istekleri reddedilir.
+- [x] AC-9 — Parola sıfırlama komutu Sahip ve Müdür hesabında yeni parolayı geçerli kılar: eski parola reddedilir, açık oturumlar düşer, kilitli hesap hemen giriş yapabilir, Sahip'in telefonu ve kurtarma kodları çalışmaya devam eder. Bilinmeyen kullanıcı adı, 11 veya 129 karakterlik parola ya da farklı iki giriş anlaşılır hata ve başarısız çıkış kodu verir, hiçbir şeyi değiştirmez. Parola çıktıda görünmez.
+- [x] AC-10 — İkinci adımı sıfırlama komutundan sonra Sahip'in açık oturumları düşer, eski telefon ve kurtarma kodları geçmez, doğru parola yeni kurulum ister; parola ve kilit değişmez. Bilinmeyen kullanıcı adı, Müdür hesabı veya ikinci adımı kurulu olmayan Sahip anlaşılır hata ve başarısız çıkış kodu verir, hiçbir şeyi değiştirmez.
+- [x] AC-11 — Veritabanında kayıtlı değerlerin hiçbiri doğrulama anahtarını veya kurtarma kodlarını okunur biçimde içermez. Uygulama yeniden başlatıldıktan sonra kurulu telefon ve kurtarma kodları çalışmaya devam eder.
+- [x] AC-12 — Eski ayarla saklanan bir parola doğru parolayla girişte yeni ayara geçer; sonraki giriş aynı parolayla çalışır ve hesabın diğer açık oturumları düşmez. Hatalı parola saklanan değeri değiştirmez.
+- [x] AC-13 — Kurulum, kurtarma kodları, kod, kurtarma kodu, güvenlik ve erişim yok ekranları 360 px genişlikte yatay kaydırma olmadan görünür; alanların etiketleri ve hata ilişkileri vardır, akış yalnız klavyeyle tamamlanır, kontrast en az 4,5:1'dir. Boş alan kendi altında "Bu alan zorunludur." gösterir.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
