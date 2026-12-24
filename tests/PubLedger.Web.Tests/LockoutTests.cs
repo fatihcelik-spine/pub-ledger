@@ -81,13 +81,15 @@ public class LockoutTests(PostgresFixture postgres)
 
     /// <summary>
     /// Parola doğrulanırken hesap satırı kilitli değildir (paralel istekler sıraya girip hesabı ele vermez);
-    /// o sırada kilitlenen hesaba doğru parolayla da girilmez.
+    /// o sırada kilitlenen veya parolası değişen hesaba, az önce doğru olan parolayla da girilmez.
     /// </summary>
-    [Fact]
-    public async Task Login_WhenAccountIsLockedDuringPasswordCheck_IsRejected()
+    [Theory]
+    [InlineData("lockout_end = @until")]
+    [InlineData("password_hash = 'degisti'")]
+    public async Task Login_WhenAccountChangesDuringPasswordCheck_IsRejected(string change)
     {
         await using var app = await postgres.CreateAppWithAccountsAsync();
-        var hasher = new InterceptingHasher(() => LockAccount(app.ConnectionString, app.Clock.GetUtcNow().AddMinutes(15)));
+        var hasher = new InterceptingHasher(() => ChangeAccount(app.ConnectionString, change, app.Clock.GetUtcNow().AddMinutes(15)));
         await using var intercepted = new AppFactory(
             app.ConnectionString, services => services.AddSingleton<IPasswordHasher<AppUser>>(hasher));
         using var browser = intercepted.CreateBrowser();
@@ -110,12 +112,12 @@ public class LockoutTests(PostgresFixture postgres)
         Assert.Equal(TimeSpan.FromMinutes(15), lockout.DefaultLockoutTimeSpan);
     }
 
-    private static void LockAccount(string connectionString, DateTimeOffset until)
+    private static void ChangeAccount(string connectionString, string change, DateTimeOffset until)
     {
         using var connection = new NpgsqlConnection(connectionString);
         connection.Open();
         using var command = new NpgsqlCommand(
-            "SET lock_timeout = '2s'; UPDATE users SET lockout_end = @until WHERE normalized_user_name = 'IDIL'", connection);
+            $"SET lock_timeout = '2s'; UPDATE users SET {change} WHERE normalized_user_name = 'IDIL'", connection);
         command.Parameters.AddWithValue("until", until);
         command.ExecuteNonQuery();
     }
