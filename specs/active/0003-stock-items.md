@@ -57,7 +57,7 @@ dışındadır.
   erişilebilir adı kalemin adını da içerir.
 
 ## Constraints & out of scope
-- Sensitive area: yok. Liste kâr, marj, gider veya maliyet verisi göstermez.
+- Sensitive area: none — liste kâr, marj, gider veya maliyet verisi göstermez.
 - `docs/security.md` geçerlidir. Giriş yapmadan açılabilen sayfaların listesi değişmez (0001/AC-5).
 - Bu, `Shared` dışındaki ilk modülün ilk sayfasıdır; B-3 (görünümlerin modül ad alanında olduğunu
   doğrulayan test) bu işle kapanır.
