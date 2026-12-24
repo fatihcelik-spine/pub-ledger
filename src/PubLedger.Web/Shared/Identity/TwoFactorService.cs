@@ -114,6 +114,28 @@ public sealed class TwoFactorService(
         return await FinishAsync(step, outcome, user);
     }
 
+    /// <summary>
+    /// Telefonu ve kurtarma kodlarını siler, açık oturumları düşürür; sonraki giriş yeni kurulum ister.
+    /// Parola ve kilit değişmez. Anahtarlık gerekmez: anahtarlık kaybolduğunda da çalışır.
+    /// </summary>
+    /// <returns>İkinci adım kurulu değilse false.</returns>
+    public async Task<bool> ResetAsync(long userId)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        if (await db.LockUserAsync(userId) is not { ProtectedTotpKey: not null } user)
+        {
+            return false;
+        }
+
+        user.ProtectedTotpKey = null;
+        user.LastTotpStep = null;
+        user.RecoveryCodeHashes = [];
+        user.EndSessions();
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
+    }
+
     public async Task<AuthenticatorKey> DescribeAsync(PendingStep step)
     {
         var user = await db.Users.FindAsync(step.UserId);

@@ -49,6 +49,25 @@ public sealed class SignInService(
         return kind == PendingKind.LoginSetup ? PasswordOutcome.SetupRequired : PasswordOutcome.CodeRequired;
     }
 
+    /// <summary>Kilidi kaldırır, açık oturumları ve yarım girişleri düşürür; ikinci adıma dokunmaz.</summary>
+    /// <returns>Hesap yoksa false.</returns>
+    public async Task<bool> ResetPasswordAsync(string userName, string password)
+    {
+        var hash = hasher.HashPassword(_nobody, password);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        if (await db.LockUserAsync(normalizer.NormalizeName(userName)) is not { } user)
+        {
+            return false;
+        }
+
+        user.PasswordHash = hash;
+        user.ClearFailures();
+        user.EndSessions();
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return true;
+    }
+
     private async Task<(AppUser? User, bool IsOwner)> VerifyAsync(string normalizedName, string password)
     {
         // Pahalı parola doğrulaması kilit ve açık transaction dışında, hesap olsun olmasın bir kez yapılır:
